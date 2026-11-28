@@ -4,6 +4,7 @@
 │   ├── __init__.py               (空ファイル)
 │   ├── indicators.py             ・Supertrend, SMA計算（共通利用・変更なし）
 │   ├── loader.py                 ・ウォッチリスト読込（共通利用・変更なし）
+│   ├── nikkei225.py              ・日経平均日足データを yfinance 経由で取得・成形
 │   └── strategies/               ★【新設】ストラテジ・プラグイン置き場
 │       ├── __init__.py           ・登録されたストラテジを名前で取得するレジストリ
 │       ├── generate_signals.py   ・共通の状態管理（simPosition・ドテン処理）エンジン

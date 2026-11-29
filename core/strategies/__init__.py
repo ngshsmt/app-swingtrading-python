@@ -3,7 +3,7 @@
 import inspect
 
 import pandas as pd
-from core.strategies import strategy_no1, strategy_no2, strategy_no3, strategy_no4, strategy_no5
+from core.strategies import strategy_no1, strategy_no2, strategy_no3, strategy_no4, strategy_no5, strategy_no6
 from core.strategies.generate_signals import generate_signals
 
 STRATEGIES = {
@@ -12,6 +12,7 @@ STRATEGIES = {
     "strategy_no3": strategy_no3.evaluate_conditions,
     "strategy_no4": strategy_no4.evaluate_conditions,
     "strategy_no5": strategy_no5.evaluate_conditions,
+    "strategy_no6": strategy_no6.evaluate_conditions,
 }
 
 

@@ -1,0 +1,310 @@
+{
+  "timestamp": "2026-11-30T07:36:13",
+  "criteria": {
+    "pf": 1.2,
+    "win_rate": 0.45,
+    "rr": 2.0,
+    "min_trades": 20
+  },
+  "results": [
+    {
+      "pattern_id": "A_overheat_rsi__B_time_stop_1d",
+      "flags": {
+        "entry_type": "overheat_rsi",
+        "exit_type": "time_stop_1d",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 0.8531295589368971,
+        "win_rate": 0.46508683068017365,
+        "rr": 0.96184419283334,
+        "trades": 5528,
+        "avg_gain": 0.014441384675223648,
+        "avg_loss": 0.015014266117969821,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.851894625344063,
+        "win_rate": 0.4567298300449307,
+        "rr": 0.9853746270177209,
+        "trades": 5119,
+        "avg_gain": 0.013930624465355005,
+        "avg_loss": 0.014137389053254441,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "A_overheat_rsi__B_time_stop_2d",
+      "flags": {
+        "entry_type": "overheat_rsi",
+        "exit_type": "time_stop_2d",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 0.8114809608111548,
+        "win_rate": 0.43972179289026275,
+        "rr": 1.0069733405935726,
+        "trades": 5176,
+        "avg_gain": 0.020413796133567665,
+        "avg_loss": 0.02027242957746479,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.7339254895615545,
+        "win_rate": 0.42715161767815607,
+        "rr": 0.952630883863982,
+        "trades": 4729,
+        "avg_gain": 0.018236336633663364,
+        "avg_loss": 0.019143129770992365,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "A_overheat_rsi__B_quick_tp_1r",
+      "flags": {
+        "entry_type": "overheat_rsi",
+        "exit_type": "quick_tp_1r",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 0.782704684064826,
+        "win_rate": 0.3732142857142857,
+        "rr": 1.18416805110311,
+        "trades": 560,
+        "avg_gain": 0.05117655502392344,
+        "avg_loss": 0.04321730769230769,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.7688779216127597,
+        "win_rate": 0.3481735159817352,
+        "rr": 1.2938721903934605,
+        "trades": 876,
+        "avg_gain": 0.04780983606557377,
+        "avg_loss": 0.03695097276264592,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "A_overheat_sma_divergence__B_time_stop_1d",
+      "flags": {
+        "entry_type": "overheat_sma_divergence",
+        "exit_type": "time_stop_1d",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 0.981699295296739,
+        "win_rate": 0.48919449901768175,
+        "rr": 1.0332166159585732,
+        "trades": 509,
+        "avg_gain": 0.03047710843373494,
+        "avg_loss": 0.02949730769230769,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.5801582980104567,
+        "win_rate": 0.38650306748466257,
+        "rr": 0.9091008716305775,
+        "trades": 326,
+        "avg_gain": 0.022525396825396827,
+        "avg_loss": 0.02477766497461929,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "A_overheat_sma_divergence__B_time_stop_2d",
+      "flags": {
+        "entry_type": "overheat_sma_divergence",
+        "exit_type": "time_stop_2d",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 1.1218928251483944,
+        "win_rate": 0.5098901098901099,
+        "rr": 1.0933114408908167,
+        "trades": 455,
+        "avg_gain": 0.04105948275862069,
+        "avg_loss": 0.03755515695067265,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.5371709643772524,
+        "win_rate": 0.36769759450171824,
+        "rr": 0.9086127896423213,
+        "trades": 291,
+        "avg_gain": 0.029009345794392523,
+        "avg_loss": 0.03192707182320442,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "A_overheat_sma_divergence__B_quick_tp_1r",
+      "flags": {
+        "entry_type": "overheat_sma_divergence",
+        "exit_type": "quick_tp_1r",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 0.5459517185930062,
+        "win_rate": 0.3151515151515151,
+        "rr": 1.0793735883257205,
+        "trades": 165,
+        "avg_gain": 0.1271673076923077,
+        "avg_loss": 0.11781584158415839,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.8305871292977655,
+        "win_rate": 0.39634146341463417,
+        "rr": 1.210012551551013,
+        "trades": 164,
+        "avg_gain": 0.12977384615384616,
+        "avg_loss": 0.10725000000000001,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "A_overheat_bb_reversal__B_time_stop_1d",
+      "flags": {
+        "entry_type": "overheat_bb_reversal",
+        "exit_type": "time_stop_1d",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 0.9010843245420654,
+        "win_rate": 0.4438530044016788,
+        "rr": 1.052595520625314,
+        "trades": 9769,
+        "avg_gain": 0.01518996771217712,
+        "avg_loss": 0.014430963665086888,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.9225256981024821,
+        "win_rate": 0.4452260147601476,
+        "rr": 1.0644377949885717,
+        "trades": 8672,
+        "avg_gain": 0.013734783734783738,
+        "avg_loss": 0.012903322109988777,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "A_overheat_bb_reversal__B_time_stop_2d",
+      "flags": {
+        "entry_type": "overheat_bb_reversal",
+        "exit_type": "time_stop_2d",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 0.8000985851135627,
+        "win_rate": 0.3961038961038961,
+        "rr": 1.1064489198169418,
+        "trades": 8008,
+        "avg_gain": 0.020488366960907948,
+        "avg_loss": 0.018517228038233954,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.8519239396854728,
+        "win_rate": 0.4116575591985428,
+        "rr": 1.1089232173511616,
+        "trades": 7137,
+        "avg_gain": 0.01886068754254595,
+        "avg_loss": 0.01700810953133228,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "A_overheat_bb_reversal__B_quick_tp_1r",
+      "flags": {
+        "entry_type": "overheat_bb_reversal",
+        "exit_type": "quick_tp_1r",
+        "is_index_short": false
+      },
+      "period_2021_2026": {
+        "pf": 0.6601392583858439,
+        "win_rate": 0.33382789317507416,
+        "rr": 1.149166492944593,
+        "trades": 674,
+        "avg_gain": 0.043319111111111114,
+        "avg_loss": 0.037696113989637306,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.5702784343520393,
+        "win_rate": 0.2857142857142857,
+        "rr": 1.1652542312123795,
+        "trades": 903,
+        "avg_gain": 0.03893062015503876,
+        "avg_loss": 0.03340955056179775,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "index_n225__time_stop_1d",
+      "flags": {
+        "entry_type": "index_n225",
+        "exit_type": "time_stop_1d",
+        "is_index_short": true
+      },
+      "period_2021_2026": {
+        "pf": 0.747440367809872,
+        "win_rate": 0.40714285714285714,
+        "rr": 0.9854128502612118,
+        "trades": 280,
+        "avg_gain": 0.009555263157894737,
+        "avg_loss": 0.009696710526315789,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 0.9373683971797612,
+        "win_rate": 0.42857142857142855,
+        "rr": 1.1408345326273996,
+        "trades": 259,
+        "avg_gain": 0.010535135135135132,
+        "avg_loss": 0.009234586466165415,
+        "passed": false
+      },
+      "passed_both": false
+    },
+    {
+      "pattern_id": "index_n225__time_stop_2d",
+      "flags": {
+        "entry_type": "index_n225",
+        "exit_type": "time_stop_2d",
+        "is_index_short": true
+      },
+      "period_2021_2026": {
+        "pf": 0.9491252418010974,
+        "win_rate": 0.4223300970873786,
+        "rr": 1.16241600321225,
+        "trades": 206,
+        "avg_gain": 0.015229885057471266,
+        "avg_loss": 0.013101923076923077,
+        "passed": false
+      },
+      "period_2016_2021": {
+        "pf": 1.1338301440667975,
+        "win_rate": 0.38860103626943004,
+        "rr": 1.5426249508067686,
+        "trades": 193,
+        "avg_gain": 0.015524000000000001,
+        "avg_loss": 0.010063366336633666,
+        "passed": false
+      },
+      "passed_both": false
+    }
+  ],
+  "best_pattern": null,
+  "any_passed_both": false
+}

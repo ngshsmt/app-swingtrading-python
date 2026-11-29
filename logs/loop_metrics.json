@@ -1,0 +1,111 @@
+{
+  "timestamp": "2026-11-29T22:33:21",
+  "loop_count": 0,
+  "max_loops": 1,
+  "dry_run": true,
+  "strategy": "strategy_no5",
+  "mode": "short_only",
+  "patterns": [
+    {
+      "plan_flags": {
+        "plan1": false,
+        "plan2": false,
+        "plan3": true
+      },
+      "pf": 0.5179522181481252,
+      "win_rate": 0.2655654383735705,
+      "rr": 1.282992361383353,
+      "trades": 3148,
+      "avg_gain": 0.03651327751196173,
+      "avg_loss": 0.02845946601941748,
+      "passed": false
+    },
+    {
+      "plan_flags": {
+        "plan1": false,
+        "plan2": true,
+        "plan3": false
+      },
+      "pf": 0.5008763314632008,
+      "win_rate": 0.2884779516358464,
+      "rr": 1.1697103027642304,
+      "trades": 3515,
+      "avg_gain": 0.03462268244575937,
+      "avg_loss": 0.02959936521371138,
+      "passed": false
+    },
+    {
+      "plan_flags": {
+        "plan1": false,
+        "plan2": true,
+        "plan3": true
+      },
+      "pf": 0.5040836800221544,
+      "win_rate": 0.2881624880990162,
+      "rr": 1.1957979393158689,
+      "trades": 3151,
+      "avg_gain": 0.036305616740088115,
+      "avg_loss": 0.0303609962406015,
+      "passed": false
+    },
+    {
+      "plan_flags": {
+        "plan1": true,
+        "plan2": false,
+        "plan3": false
+      },
+      "pf": 0.535459324302627,
+      "win_rate": 0.27921623512946114,
+      "rr": 1.203644587280351,
+      "trades": 2858,
+      "avg_gain": 0.03691666666666667,
+      "avg_loss": 0.03067073707370737,
+      "passed": false
+    },
+    {
+      "plan_flags": {
+        "plan1": true,
+        "plan2": false,
+        "plan3": true
+      },
+      "pf": 0.5214199661705753,
+      "win_rate": 0.26426076833527357,
+      "rr": 1.255301302207626,
+      "trades": 2577,
+      "avg_gain": 0.03927312775330396,
+      "avg_loss": 0.031285817742908874,
+      "passed": false
+    },
+    {
+      "plan_flags": {
+        "plan1": true,
+        "plan2": true,
+        "plan3": false
+      },
+      "pf": 0.49466459177737393,
+      "win_rate": 0.2928621413575927,
+      "rr": 1.1232788647747471,
+      "trades": 2858,
+      "avg_gain": 0.03722150537634409,
+      "avg_loss": 0.033136477987421385,
+      "passed": false
+    },
+    {
+      "plan_flags": {
+        "plan1": true,
+        "plan2": true,
+        "plan3": true
+      },
+      "pf": 0.4873928238568599,
+      "win_rate": 0.2857696781698333,
+      "rr": 1.1566511741851175,
+      "trades": 2579,
+      "avg_gain": 0.039303934871099046,
+      "avg_loss": 0.033980802292263614,
+      "passed": false
+    }
+  ],
+  "best_pattern": null,
+  "passed_any": false,
+  "next_action": "print_ai_command"
+}

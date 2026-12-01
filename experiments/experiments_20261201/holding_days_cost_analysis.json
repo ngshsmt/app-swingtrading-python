@@ -1,0 +1,594 @@
+{
+  "holding_distribution": [
+    {
+      "file": "20261120_194221_opt1_close_sma5_all_trades",
+      "n": 2103,
+      "mean": 4.46,
+      "median": 3,
+      "std": 7.25,
+      "min": 1,
+      "max": 84,
+      "p25": 1,
+      "p75": 5,
+      "p90": 7,
+      "p95": 11,
+      "=1d": 535,
+      "2-3d": 750,
+      "4-5d": 426,
+      "6-10d": 278,
+      "11-20d": 57,
+      ">20d": 57,
+      "is_short": false
+    },
+    {
+      "file": "20261120_194221_opt2_sma5_sma10_all_trades",
+      "n": 2062,
+      "mean": 9.84,
+      "median": 7,
+      "std": 10.89,
+      "min": 1,
+      "max": 108,
+      "p25": 5,
+      "p75": 10,
+      "p90": 17,
+      "p95": 28,
+      "=1d": 110,
+      "2-3d": 188,
+      "4-5d": 349,
+      "6-10d": 912,
+      "11-20d": 346,
+      ">20d": 157,
+      "is_short": false
+    },
+    {
+      "file": "20261122_223500_jpx400_strategy_no2_short_only_all_trades",
+      "n": 6189,
+      "mean": 3.06,
+      "median": 2,
+      "std": 2.64,
+      "min": 0,
+      "max": 25,
+      "p25": 1,
+      "p75": 4,
+      "p90": 6,
+      "p95": 8,
+      "=1d": 1954,
+      "2-3d": 1859,
+      "4-5d": 1206,
+      "6-10d": 739,
+      "11-20d": 134,
+      ">20d": 3,
+      "is_short": true
+    },
+    {
+      "file": "20261123_170318_jpx400_strategy_no3_short_only_all_trades",
+      "n": 5962,
+      "mean": 4.42,
+      "median": 3,
+      "std": 4.63,
+      "min": 0,
+      "max": 55,
+      "p25": 1,
+      "p75": 7,
+      "p90": 11,
+      "p95": 13,
+      "=1d": 1847,
+      "2-3d": 1278,
+      "4-5d": 719,
+      "6-10d": 1192,
+      "11-20d": 549,
+      ">20d": 64,
+      "is_short": true
+    },
+    {
+      "file": "20261123_171303_jpx400_strategy_no3_short_only_all_trades",
+      "n": 6239,
+      "mean": 4.78,
+      "median": 3,
+      "std": 5.27,
+      "min": 0,
+      "max": 49,
+      "p25": 1,
+      "p75": 7,
+      "p90": 11,
+      "p95": 16,
+      "=1d": 1787,
+      "2-3d": 1377,
+      "4-5d": 761,
+      "6-10d": 1216,
+      "11-20d": 581,
+      ">20d": 146,
+      "is_short": true
+    },
+    {
+      "file": "20261128_170414_jpx400_strategy_no4_short_only_all_trades",
+      "n": 3518,
+      "mean": 4.42,
+      "median": 3,
+      "std": 4.35,
+      "min": 0,
+      "max": 53,
+      "p25": 1,
+      "p75": 6,
+      "p90": 10,
+      "p95": 13,
+      "=1d": 972,
+      "2-3d": 812,
+      "4-5d": 480,
+      "6-10d": 753,
+      "11-20d": 304,
+      ">20d": 23,
+      "is_short": true
+    },
+    {
+      "file": "20261128_173126_jpx400_strategy_no4_short_only_all_trades",
+      "n": 3930,
+      "mean": 4.86,
+      "median": 3,
+      "std": 5.11,
+      "min": 0,
+      "max": 42,
+      "p25": 1,
+      "p75": 7,
+      "p90": 11,
+      "p95": 16,
+      "=1d": 956,
+      "2-3d": 879,
+      "4-5d": 545,
+      "6-10d": 815,
+      "11-20d": 370,
+      ">20d": 77,
+      "is_short": true
+    },
+    {
+      "file": "jpx400_supertrend_all_trades",
+      "n": 1689,
+      "mean": 13.72,
+      "median": 11,
+      "std": 10.56,
+      "min": 1,
+      "max": 75,
+      "p25": 7,
+      "p75": 17,
+      "p90": 27,
+      "p95": 35,
+      "=1d": 24,
+      "2-3d": 112,
+      "4-5d": 174,
+      "6-10d": 505,
+      "11-20d": 565,
+      ">20d": 309,
+      "is_short": false
+    },
+    {
+      "file": "short_only_combined",
+      "n": 25838,
+      "mean": 4.25,
+      "median": 3,
+      "std": 4.51,
+      "min": 0,
+      "max": 55,
+      "p25": 1,
+      "p75": 6,
+      "p90": 10,
+      "p95": 13,
+      "=1d": 7516,
+      "2-3d": 6205,
+      "4-5d": 3711,
+      "6-10d": 4715,
+      "11-20d": 1938,
+      ">20d": 313,
+      "is_short": true
+    }
+  ],
+  "cost_by_representative_hold_days": [
+    {
+      "instrument": "日経225mini先物",
+      "hold_days": 1,
+      "round_trip_pct": 0.00026925,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 1.925e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225mini先物",
+      "hold_days": 3,
+      "round_trip_pct": 0.00026925,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 1.925e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225mini先物",
+      "hold_days": 5,
+      "round_trip_pct": 0.00026925,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 1.925e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225mini先物",
+      "hold_days": 10,
+      "round_trip_pct": 0.00026925,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 1.925e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225mini先物",
+      "hold_days": 20,
+      "round_trip_pct": 0.00026925,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 1.925e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225マイクロ先物（参考）",
+      "hold_days": 1,
+      "round_trip_pct": 0.000305,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 5.5e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225マイクロ先物（参考）",
+      "hold_days": 3,
+      "round_trip_pct": 0.000305,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 5.5e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225マイクロ先物（参考）",
+      "hold_days": 5,
+      "round_trip_pct": 0.000305,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 5.5e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225マイクロ先物（参考）",
+      "hold_days": 10,
+      "round_trip_pct": 0.000305,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 5.5e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "日経225マイクロ先物（参考）",
+      "hold_days": 20,
+      "round_trip_pct": 0.000305,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 5.5e-05,
+      "carry_rt_pct": 0.0
+    },
+    {
+      "instrument": "楽天CFD日経225（想定）",
+      "hold_days": 1,
+      "round_trip_pct": 0.00035,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 0.0001
+    },
+    {
+      "instrument": "楽天CFD日経225（想定）",
+      "hold_days": 3,
+      "round_trip_pct": 0.00055,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 0.00030000000000000003
+    },
+    {
+      "instrument": "楽天CFD日経225（想定）",
+      "hold_days": 5,
+      "round_trip_pct": 0.00075,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 0.0005
+    },
+    {
+      "instrument": "楽天CFD日経225（想定）",
+      "hold_days": 10,
+      "round_trip_pct": 0.00125,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 0.001
+    },
+    {
+      "instrument": "楽天CFD日経225（想定）",
+      "hold_days": 20,
+      "round_trip_pct": 0.0022500000000000003,
+      "spread_rt_pct": 0.00025,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 0.002
+    },
+    {
+      "instrument": "1356 日経225インバースETF（想定）",
+      "hold_days": 1,
+      "round_trip_pct": 0.003349068493150685,
+      "spread_rt_pct": 0.003334,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 1.5068493150684931e-05
+    },
+    {
+      "instrument": "1356 日経225インバースETF（想定）",
+      "hold_days": 3,
+      "round_trip_pct": 0.003379205479452055,
+      "spread_rt_pct": 0.003334,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 4.520547945205479e-05
+    },
+    {
+      "instrument": "1356 日経225インバースETF（想定）",
+      "hold_days": 5,
+      "round_trip_pct": 0.0034093424657534246,
+      "spread_rt_pct": 0.003334,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 7.534246575342465e-05
+    },
+    {
+      "instrument": "1356 日経225インバースETF（想定）",
+      "hold_days": 10,
+      "round_trip_pct": 0.0034846849315068496,
+      "spread_rt_pct": 0.003334,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 0.0001506849315068493
+    },
+    {
+      "instrument": "1356 日経225インバースETF（想定）",
+      "hold_days": 20,
+      "round_trip_pct": 0.003635369863013699,
+      "spread_rt_pct": 0.003334,
+      "commission_rt_pct": 0.0,
+      "carry_rt_pct": 0.0003013698630136986
+    }
+  ],
+  "avg_cost_by_strategy": [
+    {
+      "strategy": "20261120_194221_opt1_close_sma5_all_trades",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 4.46,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "20261120_194221_opt1_close_sma5_all_trades",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 4.46,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "20261120_194221_opt1_close_sma5_all_trades",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 4.46,
+      "round_trip_pct": 0.000696
+    },
+    {
+      "strategy": "20261120_194221_opt1_close_sma5_all_trades",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 4.46,
+      "round_trip_pct": 0.003401205479452055
+    },
+    {
+      "strategy": "20261120_194221_opt2_sma5_sma10_all_trades",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 9.84,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "20261120_194221_opt2_sma5_sma10_all_trades",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 9.84,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "20261120_194221_opt2_sma5_sma10_all_trades",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 9.84,
+      "round_trip_pct": 0.001234
+    },
+    {
+      "strategy": "20261120_194221_opt2_sma5_sma10_all_trades",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 9.84,
+      "round_trip_pct": 0.00348227397260274
+    },
+    {
+      "strategy": "20261122_223500_jpx400_strategy_no2_short_only_all_trades",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 3.06,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "20261122_223500_jpx400_strategy_no2_short_only_all_trades",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 3.06,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "20261122_223500_jpx400_strategy_no2_short_only_all_trades",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 3.06,
+      "round_trip_pct": 0.0005560000000000001
+    },
+    {
+      "strategy": "20261122_223500_jpx400_strategy_no2_short_only_all_trades",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 3.06,
+      "round_trip_pct": 0.003380109589041096
+    },
+    {
+      "strategy": "20261123_170318_jpx400_strategy_no3_short_only_all_trades",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 4.42,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "20261123_170318_jpx400_strategy_no3_short_only_all_trades",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 4.42,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "20261123_170318_jpx400_strategy_no3_short_only_all_trades",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 4.42,
+      "round_trip_pct": 0.000692
+    },
+    {
+      "strategy": "20261123_170318_jpx400_strategy_no3_short_only_all_trades",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 4.42,
+      "round_trip_pct": 0.0034006027397260274
+    },
+    {
+      "strategy": "20261123_171303_jpx400_strategy_no3_short_only_all_trades",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 4.78,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "20261123_171303_jpx400_strategy_no3_short_only_all_trades",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 4.78,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "20261123_171303_jpx400_strategy_no3_short_only_all_trades",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 4.78,
+      "round_trip_pct": 0.0007280000000000001
+    },
+    {
+      "strategy": "20261123_171303_jpx400_strategy_no3_short_only_all_trades",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 4.78,
+      "round_trip_pct": 0.003406027397260274
+    },
+    {
+      "strategy": "20261128_170414_jpx400_strategy_no4_short_only_all_trades",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 4.42,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "20261128_170414_jpx400_strategy_no4_short_only_all_trades",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 4.42,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "20261128_170414_jpx400_strategy_no4_short_only_all_trades",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 4.42,
+      "round_trip_pct": 0.000692
+    },
+    {
+      "strategy": "20261128_170414_jpx400_strategy_no4_short_only_all_trades",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 4.42,
+      "round_trip_pct": 0.0034006027397260274
+    },
+    {
+      "strategy": "20261128_173126_jpx400_strategy_no4_short_only_all_trades",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 4.86,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "20261128_173126_jpx400_strategy_no4_short_only_all_trades",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 4.86,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "20261128_173126_jpx400_strategy_no4_short_only_all_trades",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 4.86,
+      "round_trip_pct": 0.0007360000000000001
+    },
+    {
+      "strategy": "20261128_173126_jpx400_strategy_no4_short_only_all_trades",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 4.86,
+      "round_trip_pct": 0.003407232876712329
+    },
+    {
+      "strategy": "jpx400_supertrend_all_trades",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 13.72,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "jpx400_supertrend_all_trades",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 13.72,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "jpx400_supertrend_all_trades",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 13.72,
+      "round_trip_pct": 0.0016220000000000002
+    },
+    {
+      "strategy": "jpx400_supertrend_all_trades",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 13.72,
+      "round_trip_pct": 0.0035407397260273973
+    },
+    {
+      "strategy": "short_only_combined",
+      "instrument": "日経225mini先物",
+      "avg_hold_days": 4.25,
+      "round_trip_pct": 0.00026925
+    },
+    {
+      "strategy": "short_only_combined",
+      "instrument": "日経225マイクロ先物（参考）",
+      "avg_hold_days": 4.25,
+      "round_trip_pct": 0.000305
+    },
+    {
+      "strategy": "short_only_combined",
+      "instrument": "楽天CFD日経225（想定）",
+      "avg_hold_days": 4.25,
+      "round_trip_pct": 0.000675
+    },
+    {
+      "strategy": "short_only_combined",
+      "instrument": "1356 日経225インバースETF（想定）",
+      "avg_hold_days": 4.25,
+      "round_trip_pct": 0.003398041095890411
+    }
+  ],
+  "instrument_assumptions": {
+    "日経225mini先物": {
+      "multiplier": 100,
+      "commission_side_yen": 38.5,
+      "tick_pts": 5,
+      "daily_carry_pct": 0.0,
+      "note": "手数料38.5円/枚・片道、1tick=5pt=500円"
+    },
+    "日経225マイクロ先物（参考）": {
+      "multiplier": 10,
+      "commission_side_yen": 11.0,
+      "tick_pts": 5,
+      "daily_carry_pct": 0.0,
+      "note": "strategy_no8採用想定。手数料11円/枚・片道、1tick=5pt=50円"
+    },
+    "楽天CFD日経225（想定）": {
+      "multiplier": 100,
+      "commission_side_yen": 0.0,
+      "tick_pts": 5,
+      "daily_carry_pct": 0.0001,
+      "note": "スプレッド5pt・日次ファイナンス0.01%（仮定）"
+    },
+    "1356 日経225インバースETF（想定）": {
+      "multiplier": null,
+      "commission_side_yen": 0.0,
+      "spread_pct_side": 0.001667,
+      "daily_carry_pct": 1.5068493150684931e-05,
+      "note": "現物買い。株価600円・1円スプレッド、経費率0.55%/年（仮定）"
+    }
+  }
+}

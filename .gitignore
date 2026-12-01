@@ -1,3 +1,7 @@
 .vscode/settings.json
 /outputs/
 .env
+
+~/app-swingtrading-python/.kilo
+~/app-swingtrading-python/experiments
+~/app-swingtrading-python/logs

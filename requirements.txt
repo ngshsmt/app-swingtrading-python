@@ -8,3 +8,4 @@ python-dotenv>=1.0.0
 yfinance
 gspread
 google-auth
+backtesting

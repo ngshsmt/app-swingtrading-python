@@ -1,7 +1,7 @@
 .vscode/settings.json
 /outputs/
 .env
-.venv/
+.venv
 
 ~/app-swingtrading-python/.kilo
 ~/app-swingtrading-python/experiments

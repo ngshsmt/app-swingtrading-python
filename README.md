@@ -17,9 +17,9 @@
 ├── operations/                   ◀ 【実働部隊】実行スクリプト群
 │   ├── screener.py               ・アラート＆Notion登録（環境変数等で稼働ストラテジを指定）
 │   ├── backtest.py               ・バックテスト（CLI引数でストラテジ・モード・期間を指定）
-│   ├── tracker.py                ・寄り付き追跡（変更なし）
-│   ├── montecarlo.py             ・モンテカルロ（変更なし）
-│   └── app.py                    ・ダッシュボード（変更なし）
+│   ├── tracker.py                ・寄り付き追跡
+│   ├── montecarlo.py             ・モンテカルロ
+│   └── app.py                    ・ダッシュボード
 │
 └── .github/workflows/            ◀ GitHub Actions設定
 ```

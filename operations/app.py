@@ -5,6 +5,7 @@ import datetime
 import requests
 import numpy as np
 import pandas as pd
+import yfinance as yf
 import streamlit as st
 import plotly.graph_objects as go
 from gspread import service_account
@@ -147,6 +148,43 @@ NOTION_DATABASE_ID = os.environ.get("NOTION_DATABASE_ID")
 SPREADSHEET_ID = os.environ.get("SPREADSHEET_ID")
 
 @st.cache_data(ttl=300)
+def fetch_latest_close_prices(codes):
+    """未決済銘柄の直近営業日終値を yfinance からバッチ取得"""
+    prices = {}
+    if not codes:
+        return prices
+    for code in codes:
+        try:
+            ticker = yf.Ticker(f"{code}.T")
+            hist = ticker.history(period="5d")
+            if not hist.empty:
+                prices[code] = float(hist["Close"].iloc[-1])
+        except Exception:
+            continue
+    return prices
+
+def attach_unrealized_returns(df, latest_prices):
+    """未決済レコードの return_pct を直近終値ベースの含み損益率で更新"""
+    if df.empty:
+        return df
+    df = df.copy()
+    df["unrealized_calculated"] = False
+
+    mask = df["exit_date"].isna()
+    df.loc[mask, "latest_price"] = df.loc[mask, "code"].map(latest_prices)
+    df.loc[mask, "return_pct"] = np.nan
+
+    calc_mask = mask & df["latest_price"].notna() & df["entry_price"].notna() & (df["entry_price"] > 0)
+    long_mask = calc_mask & (df["signal"] == "Long")
+    short_mask = calc_mask & (df["signal"] == "Short")
+
+    df.loc[long_mask, "return_pct"] = ((df.loc[long_mask, "latest_price"] - df.loc[long_mask, "entry_price"]) / df.loc[long_mask, "entry_price"]) * 100
+    df.loc[short_mask, "return_pct"] = ((df.loc[short_mask, "entry_price"] - df.loc[short_mask, "latest_price"]) / df.loc[short_mask, "entry_price"]) * 100
+    df.loc[calc_mask, "unrealized_calculated"] = True
+
+    return df
+
+@st.cache_data(ttl=300)
 def load_and_process_data():
     """Notion DB (全シグナル) と スプレッドシート (実トレード) からデータを取得・照合"""
     
@@ -262,7 +300,7 @@ def load_and_process_data():
             x_date = str(row.get("消灯日付", row.get("exit_date", ""))).strip()
             x_date = x_date if x_date and x_date != "None" and x_date != "" else None
             
-            p_in = row.get("想定エントリー価格", row.get("entry_price"))
+            p_in = row.get("エントリー価格", row.get("entry_price"))
             p_out = row.get("利確価格（目安）", p_in)
             code_val = str(row.get("銘柄コード", row.get("code", ""))).strip()
             
@@ -302,6 +340,15 @@ def load_and_process_data():
         else:
             df_item["entry_date_dt"] = pd.Series(dtype="datetime64[ns]")
             df_item["exit_date_dt"] = pd.Series(dtype="datetime64[ns]")
+
+    # 未決済銘柄の直近終値を取得し、含み損益率を計算
+    open_codes = set()
+    for df_item in [df_bm, df_user]:
+        if not df_item.empty:
+            open_codes.update(df_item[df_item["exit_date"].isna()]["code"].unique())
+    latest_prices = fetch_latest_close_prices(list(open_codes))
+    df_bm = attach_unrealized_returns(df_bm, latest_prices)
+    df_user = attach_unrealized_returns(df_user, latest_prices)
 
     now_jst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
     fetch_time = now_jst.strftime("%Y-%m-%d %H:%M:%S JST")
@@ -378,49 +425,72 @@ end_dt = pd.to_datetime(end_date)
 df_bm = df_bm_all[(df_bm_all["entry_date_dt"] >= start_dt) & (df_bm_all["entry_date_dt"] <= end_dt)].copy()
 df_user = df_user_all[(df_user_all["entry_date_dt"] >= start_dt) & (df_user_all["entry_date_dt"] <= end_dt)].copy()
 
+# 未決済レコードの保有日数を計測終了日まで更新
+for df_item in [df_bm, df_user]:
+    if not df_item.empty:
+        mask_open = df_item["exit_date"].isna()
+        df_item.loc[mask_open, "holding_days"] = (end_dt - pd.to_datetime(df_item.loc[mask_open, "entry_date"])).dt.days
+
 # ==========================================
-# 4. 指標計算ロジック
+# 4. 指標計算ロジック（確定損益＋含み損益）
 # ==========================================
-def compute_metrics(df):
+def compute_metrics(df, eval_date):
     if len(df) == 0:
-        return {k: 0 for k in ["count", "win_rate", "avg_profit", "avg_loss", "max_profit", "max_loss", 
+        return {k: 0 for k in ["count", "win_rate", "avg_profit", "avg_loss", "max_profit", "max_loss",
                                "rr_ratio", "pf", "max_dd", "max_consec_losses", "avg_hold", "avg_win_hold", "avg_loss_hold", "total_return"]}
-    
-    closed_df = df[df["exit_date"].notnull()].copy()
-    count = len(df)
-    
-    if len(closed_df) == 0:
-        return {k: 0 for k in ["count", "win_rate", "avg_profit", "avg_loss", "max_profit", "max_loss", 
+
+    df_eval = df.copy()
+    # 未決済レコードの保有日数を評価日まで更新
+    mask_open = df_eval["exit_date"].isna()
+    df_eval.loc[mask_open, "holding_days"] = (eval_date - pd.to_datetime(df_eval.loc[mask_open, "entry_date"])).dt.days
+
+    count = len(df_eval)
+    valid_returns = df_eval["return_pct"].dropna()
+
+    if len(valid_returns) == 0:
+        return {k: 0 for k in ["count", "win_rate", "avg_profit", "avg_loss", "max_profit", "max_loss",
                                "rr_ratio", "pf", "max_dd", "max_consec_losses", "avg_hold", "avg_win_hold", "avg_loss_hold", "total_return"]}
-    
-    wins = closed_df[closed_df["return_pct"] > 0]
-    losses = closed_df[closed_df["return_pct"] <= 0]
-    
-    win_rate = (len(wins) / len(closed_df)) * 100
+
+    wins = df_eval[df_eval["return_pct"] > 0]
+    losses = df_eval[df_eval["return_pct"] <= 0]
+
+    win_rate = (len(wins) / len(valid_returns)) * 100
     avg_profit = wins["return_pct"].mean() if len(wins) > 0 else 0.0
     avg_loss = losses["return_pct"].mean() if len(losses) > 0 else 0.0
-    max_profit = closed_df["return_pct"].max()
-    max_loss = closed_df["return_pct"].min()
-    
+    max_profit = valid_returns.max()
+    max_loss = valid_returns.min()
+
     rr_ratio = (avg_profit / abs(avg_loss)) if avg_loss != 0 else 0.0
-    
+
     total_p = wins["return_pct"].sum()
     total_l = abs(losses["return_pct"].sum())
     pf = (total_p / total_l) if total_l != 0 else 0.0
-    
-    df_sorted = closed_df.sort_values("exit_date_dt")
-    cum_returns = df_sorted["return_pct"].cumsum()
+
+    # 最大ドローダウン：確定損益を exit_date 順に累積し、最後に未決済含み損益を一括加算
+    closed_df = df_eval[df_eval["exit_date"].notnull()].sort_values("exit_date_dt")
+    unrealized_sum = df_eval[df_eval["exit_date"].isna()]["return_pct"].sum()
+
+    if len(closed_df) > 0:
+        cum_closed = closed_df["return_pct"].cumsum()
+        cum_returns = pd.concat([cum_closed, pd.Series([cum_closed.iloc[-1] + unrealized_sum])], ignore_index=True)
+    else:
+        cum_returns = pd.Series([unrealized_sum])
+
     peak = cum_returns.cummax()
     dd = cum_returns - peak
     max_dd = dd.min() if len(dd) > 0 else 0.0
-    
-    is_loss = (df_sorted["return_pct"] <= 0).astype(int)
+
+    is_loss = (closed_df["return_pct"] <= 0).astype(int)
+    if unrealized_sum < 0:
+        is_loss = pd.concat([is_loss, pd.Series([1])], ignore_index=True)
+    elif unrealized_sum > 0:
+        is_loss = pd.concat([is_loss, pd.Series([0])], ignore_index=True)
     max_consec_losses = (is_loss.groupby((is_loss != is_loss.shift()).cumsum()).cumsum()).max() if len(is_loss) > 0 else 0
-    
-    avg_hold = closed_df["holding_days"].mean()
+
+    avg_hold = df_eval["holding_days"].mean()
     avg_win_hold = wins["holding_days"].mean() if len(wins) > 0 else 0.0
     avg_loss_hold = losses["holding_days"].mean() if len(losses) > 0 else 0.0
-    
+
     return {
         "count": count,
         "win_rate": win_rate,
@@ -438,8 +508,8 @@ def compute_metrics(df):
         "total_return": cum_returns.iloc[-1] if len(cum_returns) > 0 else 0.0
     }
 
-m_bm = compute_metrics(df_bm)
-m_user = compute_metrics(df_user)
+m_bm = compute_metrics(df_bm, end_dt)
+m_user = compute_metrics(df_user, end_dt)
 
 # ==========================================
 # 5. 上部 コアKPI サマリーカード
@@ -512,9 +582,13 @@ with chart_col:
         if trade_df.empty:
             return [0.0] * len(dates)
         closed_df = trade_df[trade_df["exit_date"].notnull()].copy()
-        for d in dates:
+        unrealized_sum = trade_df[trade_df["exit_date"].isna()]["return_pct"].sum()
+        for i, d in enumerate(dates):
             sub = closed_df[closed_df["exit_date_dt"] <= d]
-            res.append(sub["return_pct"].sum() if len(sub) > 0 else 0.0)
+            val = sub["return_pct"].sum() if len(sub) > 0 else 0.0
+            if i == len(dates) - 1:
+                val += unrealized_sum
+            res.append(val)
         return res
 
     df_time["BM"] = get_cum_series(df_bm, df_time["date"])
@@ -579,7 +653,7 @@ with table_col:
     table_html += "</table>"
     
     st.markdown(table_html, unsafe_allow_html=True)
-    st.markdown('<div class="annotation-text">※「トレード回数」には、手仕舞い前（ポジション保有中）のトレードも含まれます。</div>', unsafe_allow_html=True)
+    st.markdown('<div class="annotation-text">※「トレード回数」には、手仕舞い前（ポジション保有中）のトレードも含まれます。損益率には未決済ポジションの含み損益（直近終値ベース）を含みます。</div>', unsafe_allow_html=True)
 
 # ==========================================
 # 7. 個別トレード照合データグリッド (採用・見送り判定カラムの復元)
@@ -592,10 +666,10 @@ if not df_bm.empty:
 
     df_display["entry_date"] = df_display["entry_date"].astype(str)
     df_display["exit_date"] = df_display["exit_date"].apply(lambda x: str(x) if pd.notnull(x) and str(x) != "None" else "保有中(未決済)")
-    df_display["return_pct"] = df_display.apply(lambda r: f"{r['return_pct']:+.2f}%" if r["exit_date"] != "保有中(未決済)" else "保有中(未決済)", axis=1)
+    df_display["return_pct"] = df_display.apply(lambda r: f"{r['return_pct']:+.2f}%" if pd.notnull(r["return_pct"]) else "-", axis=1)
     df_display["entry_price"] = df_display["entry_price"].map(lambda x: f"{x:,.0f} 円" if pd.notnull(x) else "-")
     df_display["exit_price"] = df_display["exit_price"].map(lambda x: f"{x:,.0f} 円" if pd.notnull(x) and str(x) != "None" else "-")
-    
+
     df_display = df_display.rename(columns={
         "entry_date": "エントリー日付",
         "exit_date": "手仕舞い日付",
@@ -605,11 +679,11 @@ if not df_bm.empty:
         "entry_price": "エントリー価格",
         "exit_price": "手仕舞い価格",
         "stop_loss": "想定損切り価格",
-        "return_pct": "確定損益率",
+        "return_pct": "損益率",
         "holding_days": "保有日数"
     })
 else:
-    df_display = pd.DataFrame(columns=["エントリー日付", "手仕舞い日付", "銘柄コード", "シグナル", "判定(採用/見送り)", "エントリー価格", "手仕舞い価格", "想定損切り価格", "確定損益率", "保有日数"])
+    df_display = pd.DataFrame(columns=["エントリー日付", "手仕舞い日付", "銘柄コード", "シグナル", "判定(採用/見送り)", "エントリー価格", "手仕舞い価格", "想定損切り価格", "損益率", "保有日数"])
 
 st.dataframe(
     df_display.sort_values("エントリー日付", ascending=False),

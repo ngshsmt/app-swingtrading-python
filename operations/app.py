@@ -296,8 +296,8 @@ def load_and_process_data():
         
         user_trades = []
         for _, row in df_user_raw.iterrows():
-            e_date = str(row.get("エントリー点灯日付", row.get("entry_date", ""))).strip()
-            x_date = str(row.get("消灯日付", row.get("exit_date", ""))).strip()
+            e_date = str(row.get("エントリー日付", row.get("entry_date", ""))).strip()
+            x_date = str(row.get("手仕舞い日付", row.get("exit_date", ""))).strip()
             x_date = x_date if x_date and x_date != "None" and x_date != "" else None
             
             p_in = row.get("エントリー価格", row.get("entry_price"))
@@ -329,8 +329,8 @@ def load_and_process_data():
                 })
         df_user = pd.DataFrame(user_trades)
     except Exception as e:
-        # スプレッドシート読み込み失敗時は、採用マークがついたシグナルのみをユーザーデータとして抽出（全件コピーを防止）
-        df_user = df_bm[df_bm["adoption"] == "採用"].copy() if not df_bm.empty else pd.DataFrame(columns=["code", "signal", "entry_date", "exit_date", "entry_price", "exit_price", "stop_loss", "status", "adoption", "return_pct", "holding_days"])
+        # スプレッドシート読み込み失敗時は空のユーザーデータとし、ベンチマークデータをフォールバックでコピーしない
+        df_user = pd.DataFrame(columns=["code", "signal", "entry_date", "exit_date", "entry_price", "exit_price", "stop_loss", "status", "adoption", "return_pct", "holding_days"])
 
     # 日付型の変換
     for df_item in [df_bm, df_user]:

@@ -3,6 +3,7 @@
 .env
 .venv
 
-/app-swingtrading-python/.kilo
-/app-swingtrading-python/experiments
-/app-swingtrading-python/logs
+.kilo
+experiments
+logs
+operations/notion_to_sheets

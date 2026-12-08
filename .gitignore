@@ -3,6 +3,6 @@
 .env
 .venv
 
-~/app-swingtrading-python/.kilo
-~/app-swingtrading-python/experiments
-~/app-swingtrading-python/logs
+/app-swingtrading-python/.kilo
+/app-swingtrading-python/experiments
+/app-swingtrading-python/logs

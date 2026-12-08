@@ -662,7 +662,7 @@ st.markdown("<hr style='margin: 20px 0 16px 0; border: none; border-top: 1px sol
 st.markdown('<div class="section-header">■ 個別トレードログ (全照合データ)</div>', unsafe_allow_html=True)
 
 if not df_bm.empty:
-    df_display = df_bm[["entry_date", "exit_date", "code", "signal", "adoption", "entry_price", "exit_price", "stop_loss", "return_pct", "holding_days"]].copy()
+    df_display = df_bm[["entry_date", "exit_date", "code", "signal", "adoption", "entry_price", "stop_loss", "exit_price", "return_pct", "holding_days"]].copy()
 
     df_display["entry_date"] = df_display["entry_date"].astype(str)
     df_display["exit_date"] = df_display["exit_date"].apply(lambda x: str(x) if pd.notnull(x) and str(x) != "None" else "保有中(未決済)")
@@ -674,16 +674,16 @@ if not df_bm.empty:
         "entry_date": "エントリー日付",
         "exit_date": "手仕舞い日付",
         "code": "銘柄コード",
-        "signal": "シグナル",
+        "signal": "売買方向",
         "adoption": "判定(採用/見送り)",
         "entry_price": "エントリー価格",
-        "exit_price": "手仕舞い価格",
         "stop_loss": "想定損切り価格",
+        "exit_price": "手仕舞い価格",
         "return_pct": "損益率",
         "holding_days": "保有日数"
     })
 else:
-    df_display = pd.DataFrame(columns=["エントリー日付", "手仕舞い日付", "銘柄コード", "シグナル", "判定(採用/見送り)", "エントリー価格", "手仕舞い価格", "想定損切り価格", "損益率", "保有日数"])
+    df_display = pd.DataFrame(columns=["エントリー日付", "手仕舞い日付", "銘柄コード", "売買方向", "判定(採用/見送り)", "エントリー価格", "想定損切り価格", "手仕舞い価格", "損益率", "保有日数"])
 
 st.dataframe(
     df_display.sort_values("エントリー日付", ascending=False),

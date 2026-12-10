@@ -2,6 +2,7 @@
 /outputs/
 .env
 .venv
+service_account.json
 
 .kilo
 experiments

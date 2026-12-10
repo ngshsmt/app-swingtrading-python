@@ -4,6 +4,8 @@
 .venv
 service_account.json
 
+data/.pivot_cache
+operations/__pycache__
 .kilo
 experiments
 logs

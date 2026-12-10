@@ -18,8 +18,12 @@
 │   ├── screener.py               ・アラート＆Notion登録（環境変数等で稼働ストラテジを指定）
 │   ├── backtest.py               ・バックテスト（CLI引数でストラテジ・モード・期間を指定）
 │   ├── tracker.py                ・寄り付き追跡
+│   ├── tracker_validate.py       ・リスク管理シートの日付不変条件チェック（C>B, E>D）
 │   ├── montecarlo.py             ・モンテカルロ
 │   └── app.py                    ・ダッシュボード
+│
+├── tests/                        ◀ 【回帰テスト】unittest
+│   └── test_tracker.py           ・tracker の日付選択ロジックの単体テスト
 │
 └── .github/workflows/            ◀ GitHub Actions設定
 ```
@@ -35,9 +39,15 @@
 │   ├── screener.py               ・アラート＆Notion登録（環境変数等で稼働ストラテジを指定）
 │   ├── backtest.py               ・バックテスト（CLI引数でストラテジ・モード・期間を指定）
 │   ├── tracker.py                ・寄り付き追跡
+│   ├── tracker_validate.py       ・リスク管理シートの日付不変条件チェック（C>B, E>D）
 │   ├── montecarlo.py             ・モンテカルロ
 │   └── app.py                    ・ダッシュボード
 ```
+
+## tracker のテスト・検証
+- 回帰テスト: `.venv/bin/python -m unittest tests.test_tracker -v`
+- シート検証（読み取り専用）: `python operations/tracker_validate.py`（違反時は終了コード 1）
+- `operations/backfill_tracker.py` は DEVGAS-6 の既存誤値是正用の単発ツール（恒常運用では使用しない）。
 
 ---
 

@@ -1,8 +1,9 @@
-name: Position Tracker Trigger_v.1.0.1
+name: Position Tracker Trigger_v.1.0.2
 
 on:
   schedule:
     # 9:37 JST (= 00:37 UTC), 11:37 JST (= 02:37 UTC), 15:37 JST (= 06:37 UTC)
+    # 前日バーの誤書き込みはスケジュールではなく tracker.py の厳格フィルタ(df.index.date > signal_date) で防止する。
     - cron: '37 0 * * 1-5'
     - cron: '37 2 * * 1-5'
     - cron: '37 6 * * 1-5'

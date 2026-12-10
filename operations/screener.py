@@ -132,6 +132,7 @@ def analyze_ticker(ticker_symbol: str) -> dict | None:
             "close": float(latest["Close"]),
             "st_val": float(latest["ST_Value"]),
             "signal": final_signal,
+            "bar_date": pd.to_datetime(latest.name).strftime("%Y-%m-%d"),
         }
     except Exception as e:
         print(f"Error processing {ticker_symbol}: {e}")
@@ -153,7 +154,8 @@ def push_to_notion(result_data: dict, company_name: str = "") -> None:
         "Notion-Version": "2022-06-28",
     }
 
-    today_str = datetime.datetime.now(
+    # シグナル判定に使った実際のバー日付を使用（実行日ではない）
+    bar_date = result_data.get("bar_date") or datetime.datetime.now(
         datetime.timezone(datetime.timedelta(hours=9))
     ).strftime("%Y-%m-%d")
     title_text = f"{result_data['code']} {company_name}".strip()
@@ -162,7 +164,7 @@ def push_to_notion(result_data: dict, company_name: str = "") -> None:
         "parent": {"database_id": NOTION_DATABASE_ID},
         "properties": {
             "銘柄": {"title": [{"text": {"content": title_text}}]},
-            "日付": {"date": {"start": today_str}},
+            "日付": {"date": {"start": bar_date}},
             "シグナル": {"select": {"name": result_data["signal"]}},
             "終値": {"number": result_data["close"]},
             "ステータス": {"status": {"name": "未対応"}},

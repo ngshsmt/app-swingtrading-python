@@ -66,7 +66,7 @@ def main():
     args = parser.parse_args()
 
     if not SPREADSHEET_ID:
-        print("エラー: SPREADSHEET_ID が設定されていません。")
+        print("エラー: SPREADSHEET_ID が設定されていません。.env または環境変数で設定してください。")
         sys.exit(1)
 
     gc = service_account(filename=SERVICE_ACCOUNT_FILE)

@@ -68,4 +68,9 @@
 - 再計算で有効な翌営業日が取れない場合は上書きせず、ログに警告を出す。
 
 ## 5. 補助スクリプト
+- `operations/backfill_tracker.py`: 既存行の dry-run / 本実行バックフィル。`--apply` なしでは変更を行わない。
 - `operations/tracker_validate.py`: シートの日付不変条件を読み取り専用で検証。違反がある場合は終了コード 1 を返す。
+
+## 6. ローカル実行
+- リポジトリ直下の `.env`（`SPREADSHEET_ID`, `SERVICE_ACCOUNT_FILE`）を `python-dotenv` で読み込む。CI では GitHub Secrets の環境変数が優先される。
+- サービスアカウント鍵は `service_account.json` に配置し、リポジトリへコミットしない（gitignore 対象）。

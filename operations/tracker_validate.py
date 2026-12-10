@@ -8,9 +8,14 @@
 
 import os
 import sys
+from pathlib import Path
 
 import pandas as pd
+from dotenv import load_dotenv
 from gspread import service_account
+
+# ローカル実行時はリポジトリ直下の .env を読み込む（CI では環境変数が優先される）
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 SPREADSHEET_ID = os.environ.get("SPREADSHEET_ID")
 SHEET_NAME = os.environ.get("SHEET_NAME", "シート1(GAS連携中)")
@@ -19,7 +24,7 @@ SERVICE_ACCOUNT_FILE = os.environ.get("SERVICE_ACCOUNT_FILE", "service_account.j
 
 def main():
     if not SPREADSHEET_ID:
-        print("エラー: SPREADSHEET_ID が設定されていません。")
+        print("エラー: SPREADSHEET_ID が設定されていません。.env または環境変数で設定してください。")
         sys.exit(1)
 
     gc = service_account(filename=SERVICE_ACCOUNT_FILE)

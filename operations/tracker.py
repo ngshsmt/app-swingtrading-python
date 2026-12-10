@@ -6,9 +6,15 @@
 
 import os
 import datetime
+from pathlib import Path
+
 import pandas as pd
 import yfinance as yf
+from dotenv import load_dotenv
 from gspread import service_account
+
+# ローカル実行時はリポジトリ直下の .env を読み込む（CI では環境変数が優先される）
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 # ==========================================
 # 1. 環境変数・設定値
@@ -110,7 +116,7 @@ def find_first_trade_day(ticker_symbol, signal_date_str):
 # ==========================================
 def run_tracker():
     if not SPREADSHEET_ID:
-        print("エラー: SPREADSHEET_ID が設定されていません。")
+        print("エラー: SPREADSHEET_ID が設定されていません。.env または環境変数で設定してください。")
         return
 
     # Google Sheets API 認証とシート取得

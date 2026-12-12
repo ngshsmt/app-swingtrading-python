@@ -15,6 +15,7 @@
 - **責務**: Notion DB（全シグナル履歴）と Googleスプレッドシート（実運用ログ）を突き合わせ、銘柄選定の有効性（アルファ）を可視化・比較評価する。
 - **制約**: `core/` 配下のテクニカル計算や売買判定ロジックは**一切使用しない**（独立した評価・可視化モジュール）[cite: 1, 4]。
 - **実行環境**: Streamlit Community Cloud（メインファイルパス: `operations/app.py`）[cite: 1]。
+- **認証・設定**: 設定値は 環境変数 → `st.secrets` の順で取得する。サービスアカウントは `st.secrets["gcp_service_account"]`（テーブル）/ `GCP_SA_KEY`（JSON文字列）/ `SERVICE_ACCOUNT_FILE` / リポジトリ直下 `service_account.json` の順で解決する。Cloud は Secrets を使用し、`service_account.json` と `.env` はコミットしない。
 
 ## 2. データソースと結合・集計仕様（重要・変更厳禁）
 1. **ベンチマーク（全シグナル: `df_bm`）**

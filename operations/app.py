@@ -1,6 +1,7 @@
 # app.py_v1.1.3
 
 import os
+import json
 import datetime
 import requests
 import numpy as np
@@ -8,7 +9,67 @@ import pandas as pd
 import yfinance as yf
 import streamlit as st
 import plotly.graph_objects as go
-from gspread import service_account
+from dotenv import load_dotenv
+from gspread import service_account, service_account_from_dict
+
+# ローカル実行時はリポジトリ直下の .env を読み込む（Cloud では Secrets / 環境変数を使用）
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+
+
+def _get_config(key):
+    """設定値を 環境変数 → Streamlit secrets の順で取得する。"""
+    value = os.environ.get(key)
+    if value:
+        return value
+    try:
+        if key in st.secrets:
+            return st.secrets[key]
+    except Exception:
+        pass
+    return None
+
+
+def _get_gspread_client():
+    """gspread クライアントを取得する（Streamlit secrets → 環境変数 → ファイルの順で解決）。"""
+    # 1) Streamlit secrets の [gcp_service_account] テーブル（Community Cloud 推奨）
+    try:
+        if "gcp_service_account" in st.secrets:
+            return service_account_from_dict(dict(st.secrets["gcp_service_account"]))
+    except Exception:
+        pass
+
+    # 2) サービスアカウントJSON文字列（CI/Cloud の GCP_SA_KEY 等）
+    sa_json = None
+    try:
+        if "GCP_SA_KEY" in st.secrets:
+            sa_json = st.secrets["GCP_SA_KEY"]
+    except Exception:
+        pass
+    if not sa_json:
+        sa_json = os.environ.get("GCP_SA_KEY")
+    if sa_json:
+        try:
+            return service_account_from_dict(json.loads(sa_json))
+        except Exception:
+            pass
+
+    # 3) 明示ファイル（SERVICE_ACCOUNT_FILE）または既定候補
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    candidates = []
+    sa_file = os.environ.get("SERVICE_ACCOUNT_FILE")
+    if sa_file:
+        candidates.append(sa_file)
+    candidates.extend([
+        os.path.join(repo_root, "service_account.json"),
+        "service_account.json",
+        os.path.expanduser("~/.config/gspread/service_account.json"),
+    ])
+    for path in candidates:
+        if path and os.path.exists(path):
+            return service_account(filename=path)
+
+    # 4) gspread 既定の解決（見つからなければ例外）
+    return service_account()
 
 # ==========================================
 # 1. ページ基本設定 (高密度・エンタープライズスタイル & 高視認性)
@@ -143,9 +204,9 @@ st.markdown("""
 # ==========================================
 # 2. データ取得 & 照合処理 (Notion & Google Sheets)
 # ==========================================
-NOTION_API_KEY = os.environ.get("NOTION_API_KEY")
-NOTION_DATABASE_ID = os.environ.get("NOTION_DATABASE_ID")
-SPREADSHEET_ID = os.environ.get("SPREADSHEET_ID")
+NOTION_API_KEY = _get_config("NOTION_API_KEY")
+NOTION_DATABASE_ID = _get_config("NOTION_DATABASE_ID")
+SPREADSHEET_ID = _get_config("SPREADSHEET_ID")
 
 @st.cache_data(ttl=300)
 def fetch_latest_close_prices(codes):
@@ -311,7 +372,7 @@ def load_and_process_data():
 
     # C. Googleスプレッドシート（リスク管理シート）データの取得
     try:
-        gc = service_account()
+        gc = _get_gspread_client()
         sh = gc.open_by_key(SPREADSHEET_ID)
         worksheet = sh.worksheet("シート1(GAS連携中)")
         records = worksheet.get_all_records()
@@ -378,7 +439,11 @@ def load_and_process_data():
         df_user = pd.DataFrame(user_trades)
     except Exception as e:
         # スプレッドシート読み込み失敗時は空のユーザーデータとし、ベンチマークデータをフォールバックでコピーしない
-        st.warning(f"リスク管理シートの読み込みに失敗しました: {e}")
+        st.warning(
+            f"リスク管理シートの読み込みに失敗しました: {e} "
+            "/ 認証情報を確認してください（Streamlit Cloud は Secrets の [gcp_service_account] か GCP_SA_KEY、"
+            "ローカルは SERVICE_ACCOUNT_FILE またはリポジトリ直下の service_account.json）。"
+        )
         df_user = pd.DataFrame(columns=["code", "signal", "entry_date", "exit_date", "entry_price", "exit_price", "stop_loss", "status", "adoption", "return_pct", "holding_days"])
 
     # 日付型の変換

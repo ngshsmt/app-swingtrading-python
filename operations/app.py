@@ -163,6 +163,29 @@ def fetch_latest_close_prices(codes):
             continue
     return prices
 
+def _to_num(value):
+    """スプレッドシートの数値セルを安全に float 化（カンマ・記号・空欄対応）。"""
+    if value is None:
+        return np.nan
+    s = str(value).strip()
+    if s in ("", "None", "nan", "NaN", "NaT", "-", "－", "—"):
+        return np.nan
+    s = s.replace(",", "").replace("，", "").replace("￥", "").replace("¥", "").replace("%", "").strip()
+    if s in ("", "-", "－"):
+        return np.nan
+    try:
+        return float(s)
+    except (TypeError, ValueError):
+        return np.nan
+
+def _norm_date_key(value):
+    """日付文字列を突合キー 'YYYY-MM-DD' に正規化（不能なら空文字）。"""
+    s = str(value).strip()
+    if not s or s in ("None", "nan", "NaN", "NaT"):
+        return ""
+    d = pd.to_datetime(s, errors="coerce")
+    return d.strftime("%Y-%m-%d") if pd.notna(d) else ""
+
 def attach_unrealized_returns(df, latest_prices):
     """未決済レコードの return_pct を直近終値ベースの含み損益率で更新"""
     if df.empty:
@@ -294,49 +317,75 @@ def load_and_process_data():
         records = worksheet.get_all_records()
         df_user_raw = pd.DataFrame(records)
         
+        # 必須ヘッダの存在確認（欠落時は無言の全0にせず明示通知）
+        if not df_user_raw.empty:
+            required_cols = ["エントリー日付", "手仕舞い日付", "銘柄コード", "エントリー点灯日付（注文前日）"]
+            missing_cols = [c for c in required_cols if c not in df_user_raw.columns]
+            if missing_cols:
+                st.warning("リスク管理シートに必要な列が見つかりません: " + ", ".join(missing_cols))
+
         user_trades = []
         for _, row in df_user_raw.iterrows():
-            e_date = str(row.get("エントリー日付", row.get("entry_date", ""))).strip()
-            x_date = str(row.get("手仕舞い日付", row.get("exit_date", ""))).strip()
-            x_date = x_date if x_date and x_date != "None" and x_date != "" else None
-            
-            p_in = row.get("エントリー価格", row.get("entry_price"))
-            p_out = row.get("利確価格（目安）", p_in)
-            code_val = str(row.get("銘柄コード", row.get("code", ""))).strip()
-            
-            if e_date and code_val:
-                ret_pct = 0.0
-                h_days = 0
-                if x_date:
-                    d_in = pd.to_datetime(e_date)
-                    d_out = pd.to_datetime(x_date)
-                    h_days = (d_out - d_in).days
-                    if p_in and p_out and float(p_in) > 0:
-                        ret_pct = ((float(p_out) - float(p_in)) / float(p_in)) * 100
+            try:
+                # 実約定日（C/E）。C 未記入＝実トレードなしとして除外する。
+                e_date = str(row.get("エントリー日付", "")).strip()
+                x_date = str(row.get("手仕舞い日付", "")).strip()
+                x_date = x_date if x_date and x_date != "None" and x_date != "" else None
 
-                user_trades.append({
-                    "code": code_val,
-                    "signal": row.get("売買方向", row.get("signal", "Long")),
-                    "entry_date": e_date,
-                    "exit_date": x_date,
-                    "entry_price": p_in,
-                    "exit_price": p_out if x_date else None,
-                    "stop_loss": row.get("想定損切り価格", row.get("stop_loss")),
-                    "status": "転記済",
-                    "adoption": "採用",
-                    "return_pct": ret_pct,
-                    "holding_days": h_days
-                })
+                # シグナル日（B/D）。個別ログの突合キーとして保持する。
+                e_signal = str(row.get("エントリー点灯日付（注文前日）", "")).strip()
+                x_signal = str(row.get("消灯日付", "")).strip()
+                x_signal = x_signal if x_signal and x_signal != "None" and x_signal != "" else ""
+
+                # 価格は実約定価格（M=エントリー, P=手仕舞い）を参照し、数値正規化する。
+                p_in = _to_num(row.get("エントリー価格"))
+                p_out = _to_num(row.get("手仕舞い価格"))
+                code_val = str(row.get("銘柄コード", row.get("code", ""))).strip()
+                sig_val = str(row.get("売買方向", row.get("signal", "Long"))).strip() or "Long"
+
+                if e_date and code_val:
+                    ret_pct = 0.0
+                    h_days = 0
+                    if x_date:
+                        d_in = pd.to_datetime(e_date, errors="coerce")
+                        d_out = pd.to_datetime(x_date, errors="coerce")
+                        if pd.notna(d_in) and pd.notna(d_out):
+                            h_days = (d_out - d_in).days
+                        if pd.notna(p_in) and pd.notna(p_out) and p_in > 0:
+                            if sig_val == "Short":
+                                ret_pct = ((p_in - p_out) / p_in) * 100
+                            else:
+                                ret_pct = ((p_out - p_in) / p_in) * 100
+
+                    user_trades.append({
+                        "code": code_val,
+                        "signal": sig_val,
+                        "entry_date": e_date,
+                        "exit_date": x_date,
+                        "entry_price": p_in,
+                        "exit_price": p_out if x_date else None,
+                        "stop_loss": row.get("想定損切り価格", row.get("stop_loss")),
+                        "status": "転記済",
+                        "adoption": "採用",
+                        "return_pct": ret_pct,
+                        "holding_days": h_days,
+                        "signal_entry_date": e_signal,
+                        "signal_exit_date": x_signal
+                    })
+            except Exception:
+                # 1行の異常で df_user 全体を失わない
+                continue
         df_user = pd.DataFrame(user_trades)
     except Exception as e:
         # スプレッドシート読み込み失敗時は空のユーザーデータとし、ベンチマークデータをフォールバックでコピーしない
+        st.warning(f"リスク管理シートの読み込みに失敗しました: {e}")
         df_user = pd.DataFrame(columns=["code", "signal", "entry_date", "exit_date", "entry_price", "exit_price", "stop_loss", "status", "adoption", "return_pct", "holding_days"])
 
     # 日付型の変換
     for df_item in [df_bm, df_user]:
         if not df_item.empty:
-            df_item["entry_date_dt"] = pd.to_datetime(df_item["entry_date"])
-            df_item["exit_date_dt"] = pd.to_datetime(df_item["exit_date"])
+            df_item["entry_date_dt"] = pd.to_datetime(df_item["entry_date"], errors="coerce")
+            df_item["exit_date_dt"] = pd.to_datetime(df_item["exit_date"], errors="coerce")
         else:
             df_item["entry_date_dt"] = pd.Series(dtype="datetime64[ns]")
             df_item["exit_date_dt"] = pd.Series(dtype="datetime64[ns]")
@@ -662,7 +711,37 @@ st.markdown("<hr style='margin: 20px 0 16px 0; border: none; border-top: 1px sol
 st.markdown('<div class="section-header">■ 個別トレードログ (全照合データ)</div>', unsafe_allow_html=True)
 
 if not df_bm.empty:
-    df_display = df_bm[["entry_date", "exit_date", "code", "signal", "adoption", "entry_price", "stop_loss", "exit_price", "return_pct", "holding_days"]].copy()
+    # ベンチマーク(df_bm)とリスク管理シート(df_user)を突合し、
+    # 一致行は実約定日(C/E)・実約定価格(M/P)・実損益へ差し替える（見送り行は df_bm を維持）。
+    df_log = df_bm.copy()
+    df_log["_code_key"] = df_log["code"].astype(str).str.strip()
+    df_log["_sig_key"] = df_log["entry_date"].map(_norm_date_key)
+
+    if not df_user_all.empty and "signal_entry_date" in df_user_all.columns:
+        df_usr = df_user_all.copy()
+        df_usr["_code_key"] = df_usr["code"].astype(str).str.strip()
+        df_usr["_sig_key"] = df_usr["signal_entry_date"].map(_norm_date_key)
+        df_usr = df_usr[df_usr["_sig_key"] != ""].drop_duplicates(subset=["_code_key", "_sig_key"], keep="last")
+        df_usr = df_usr[["_code_key", "_sig_key", "entry_date", "exit_date", "entry_price", "exit_price", "return_pct", "holding_days", "adoption"]].rename(columns={
+            "entry_date": "_u_entry_date",
+            "exit_date": "_u_exit_date",
+            "entry_price": "_u_entry_price",
+            "exit_price": "_u_exit_price",
+            "return_pct": "_u_return_pct",
+            "holding_days": "_u_holding_days",
+            "adoption": "_u_adoption"
+        })
+        df_log = df_log.merge(df_usr, on=["_code_key", "_sig_key"], how="left", indicator="_matched")
+        matched = df_log["_matched"] == "both"
+        df_log.loc[matched, "entry_date"] = df_log.loc[matched, "_u_entry_date"]
+        df_log.loc[matched, "exit_date"] = df_log.loc[matched, "_u_exit_date"]
+        df_log.loc[matched, "entry_price"] = df_log.loc[matched, "_u_entry_price"]
+        df_log.loc[matched, "exit_price"] = df_log.loc[matched, "_u_exit_price"]
+        df_log.loc[matched, "return_pct"] = df_log.loc[matched, "_u_return_pct"]
+        df_log.loc[matched, "holding_days"] = df_log.loc[matched, "_u_holding_days"]
+        df_log.loc[matched, "adoption"] = df_log.loc[matched, "_u_adoption"]
+
+    df_display = df_log[["entry_date", "exit_date", "code", "signal", "adoption", "entry_price", "stop_loss", "exit_price", "return_pct", "holding_days"]].copy()
 
     df_display["entry_date"] = df_display["entry_date"].astype(str)
     df_display["exit_date"] = df_display["exit_date"].apply(lambda x: str(x) if pd.notnull(x) and str(x) != "None" else "保有中(未決済)")

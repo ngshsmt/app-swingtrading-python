@@ -106,7 +106,7 @@ st.markdown("""
     
     .app-header {
         background-color: #1e293b;
-        color: #ffffff;
+        color: #ffffff !important;
         padding: 10px 18px;
         margin-bottom: 14px;
         display: flex;
@@ -117,11 +117,11 @@ st.markdown("""
         font-size: 20px !important;
         font-weight: 700;
         letter-spacing: 0.5px;
-        color: #ffffff;
+        color: #ffffff !important;
     }
     .app-sync-time {
         font-size: 16px !important;
-        color: #ffffff;
+        color: #ffffff !important;
     }
 
     .section-header {
@@ -813,8 +813,8 @@ if not df_bm.empty:
     exit_raw = grid_df["exit_date"]
     exit_is_open = exit_raw.isna() | exit_raw.astype(str).str.strip().str.lower().isin(["", "none", "nat"])
 
-    grid_df["entry_date"] = pd.to_datetime(grid_df["entry_date"], errors="coerce").dt.strftime("%Y-%m-%d").fillna("")
-    grid_df["exit_date"] = pd.to_datetime(grid_df["exit_date"], errors="coerce").dt.strftime("%Y-%m-%d")
+    grid_df["entry_date"] = pd.to_datetime(grid_df["entry_date"], errors="coerce", format="mixed").dt.strftime("%Y-%m-%d").fillna("")
+    grid_df["exit_date"] = pd.to_datetime(grid_df["exit_date"], errors="coerce", format="mixed").dt.strftime("%Y-%m-%d")
     grid_df.loc[exit_is_open, "exit_date"] = "保有中(未決済)"
     grid_df["exit_date"] = grid_df["exit_date"].fillna("")
 
@@ -899,18 +899,43 @@ grid_custom_css = """
 }
 """
 
-AgGrid(
-    grid_df,
-    gridOptions=grid_builder.build(),
-    height=400,
-    data_return_mode="FILTERED_AND_SORTED",
-    update_mode="NO_UPDATE",
-    allow_unsafe_jscode=True,
-    enable_enterprise_modules=False,
-    theme="streamlit",
-    custom_css=grid_custom_css,
-    show_toolbar=False,
-    show_search=False,
-    show_download_button=False,
-    key="trade_log_aggrid"
-)
+with st.container(key="trade_log_fullscreen_container"):
+    fullscreen = st.toggle("全画面表示", key="trade_log_fullscreen")
+
+    if fullscreen:
+        st.markdown("""
+        <style>
+        .st-key-trade_log_fullscreen_container {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 1000000 !important;
+            background: #ffffff !important;
+            padding: 12px 18px 18px 18px !important;
+            overflow: auto !important;
+            box-sizing: border-box !important;
+        }
+        .st-key-trade_log_fullscreen_container div[data-testid="stCustomComponentV1"] {
+            height: calc(100vh - 110px) !important;
+        }
+        .st-key-trade_log_fullscreen_container iframe {
+            height: calc(100vh - 110px) !important;
+            width: 100% !important;
+        }
+        </style>
+        """, unsafe_allow_html=True)
+
+    AgGrid(
+        grid_df,
+        gridOptions=grid_builder.build(),
+        height=1200 if fullscreen else 400,
+        data_return_mode="FILTERED_AND_SORTED",
+        update_mode="NO_UPDATE",
+        allow_unsafe_jscode=True,
+        enable_enterprise_modules=False,
+        theme="streamlit",
+        custom_css=grid_custom_css,
+        show_toolbar=False,
+        show_search=False,
+        show_download_button=False,
+        key="trade_log_aggrid"
+    )

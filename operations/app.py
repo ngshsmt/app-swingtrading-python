@@ -9,6 +9,7 @@ import pandas as pd
 import yfinance as yf
 import streamlit as st
 import plotly.graph_objects as go
+from st_aggrid import AgGrid, GridOptionsBuilder, JsCode
 from dotenv import load_dotenv
 from gspread import service_account, service_account_from_dict
 
@@ -807,15 +808,24 @@ if not df_bm.empty:
         df_log.loc[matched, "holding_days"] = df_log.loc[matched, "_u_holding_days"]
         df_log.loc[matched, "adoption"] = df_log.loc[matched, "_u_adoption"]
 
-    df_display = df_log[["entry_date", "exit_date", "code", "signal", "adoption", "entry_price", "stop_loss", "exit_price", "return_pct", "holding_days"]].copy()
+    grid_df = df_log[["entry_date", "exit_date", "code", "signal", "adoption", "entry_price", "stop_loss", "exit_price", "return_pct", "holding_days"]].copy()
 
-    df_display["entry_date"] = df_display["entry_date"].astype(str)
-    df_display["exit_date"] = df_display["exit_date"].apply(lambda x: str(x) if pd.notnull(x) and str(x) != "None" else "保有中(未決済)")
-    df_display["return_pct"] = df_display.apply(lambda r: f"{r['return_pct']:+.2f}%" if pd.notnull(r["return_pct"]) else "-", axis=1)
-    df_display["entry_price"] = df_display["entry_price"].map(lambda x: f"{x:,.0f} 円" if pd.notnull(x) else "-")
-    df_display["exit_price"] = df_display["exit_price"].map(lambda x: f"{x:,.0f} 円" if pd.notnull(x) and str(x) != "None" else "-")
+    exit_raw = grid_df["exit_date"]
+    exit_is_open = exit_raw.isna() | exit_raw.astype(str).str.strip().str.lower().isin(["", "none", "nat"])
 
-    df_display = df_display.rename(columns={
+    grid_df["entry_date"] = pd.to_datetime(grid_df["entry_date"], errors="coerce").dt.strftime("%Y-%m-%d").fillna("")
+    grid_df["exit_date"] = pd.to_datetime(grid_df["exit_date"], errors="coerce").dt.strftime("%Y-%m-%d")
+    grid_df.loc[exit_is_open, "exit_date"] = "保有中(未決済)"
+    grid_df["exit_date"] = grid_df["exit_date"].fillna("")
+
+    for col in ["entry_price", "stop_loss", "exit_price", "return_pct", "holding_days"]:
+        grid_df[col] = pd.to_numeric(grid_df[col], errors="coerce")
+
+    grid_df["code"] = grid_df["code"].fillna("").astype(str).str.strip()
+    grid_df["signal"] = grid_df["signal"].fillna("").astype(str)
+    grid_df["adoption"] = grid_df["adoption"].fillna("").astype(str)
+
+    grid_df = grid_df.rename(columns={
         "entry_date": "エントリー日付",
         "exit_date": "手仕舞い日付",
         "code": "銘柄コード",
@@ -828,11 +838,79 @@ if not df_bm.empty:
         "holding_days": "保有日数"
     })
 else:
-    df_display = pd.DataFrame(columns=["エントリー日付", "手仕舞い日付", "銘柄コード", "売買方向", "判定(採用/見送り)", "エントリー価格", "想定損切り価格", "手仕舞い価格", "損益率", "保有日数"])
+    grid_df = pd.DataFrame(columns=["エントリー日付", "手仕舞い日付", "銘柄コード", "売買方向", "判定(採用/見送り)", "エントリー価格", "想定損切り価格", "手仕舞い価格", "損益率", "保有日数"])
 
-st.dataframe(
-    df_display.sort_values("エントリー日付", ascending=False),
-    use_container_width=True,
-    hide_index=True,
-    height=400
+price_formatter = JsCode("""
+function(params) {
+    if (params.value === null || params.value === undefined || params.value === '') { return '-'; }
+    return Math.round(params.value).toLocaleString('ja-JP') + ' 円';
+}
+""")
+return_formatter = JsCode("""
+function(params) {
+    if (params.value === null || params.value === undefined || params.value === '') { return '-'; }
+    var v = Number(params.value);
+    return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+}
+""")
+date_comparator = JsCode("""
+function(filterLocalDateAtMidnight, cellValue) {
+    if (!cellValue) { return -1; }
+    var parts = String(cellValue).split('-');
+    if (parts.length !== 3) { return -1; }
+    var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(m) || isNaN(d)) { return -1; }
+    var cellDate = new Date(y, m - 1, d);
+    var filterDate = new Date(filterLocalDateAtMidnight.getFullYear(), filterLocalDateAtMidnight.getMonth(), filterLocalDateAtMidnight.getDate());
+    if (cellDate < filterDate) { return -1; }
+    if (cellDate > filterDate) { return 1; }
+    return 0;
+}
+""")
+
+grid_builder = GridOptionsBuilder.from_dataframe(grid_df, editable=False)
+grid_builder.configure_default_column(sortable=True, filter=True, resizable=True, minWidth=90)
+grid_builder.configure_grid_options(rowHeight=32, headerHeight=40, suppressCellFocus=True)
+grid_builder.configure_column("エントリー日付", filter="agDateColumnFilter", filterParams={"comparator": date_comparator}, sort="desc", minWidth=130)
+grid_builder.configure_column("手仕舞い日付", filter="agDateColumnFilter", filterParams={"comparator": date_comparator}, minWidth=150)
+grid_builder.configure_column("銘柄コード", filter="agTextColumnFilter", minWidth=110)
+grid_builder.configure_column("売買方向", filter="agTextColumnFilter", minWidth=100)
+grid_builder.configure_column("判定(採用/見送り)", filter="agTextColumnFilter", minWidth=160)
+grid_builder.configure_column("エントリー価格", filter="agNumberColumnFilter", valueFormatter=price_formatter, minWidth=130)
+grid_builder.configure_column("想定損切り価格", filter="agNumberColumnFilter", valueFormatter=price_formatter, minWidth=140)
+grid_builder.configure_column("手仕舞い価格", filter="agNumberColumnFilter", valueFormatter=price_formatter, minWidth=130)
+grid_builder.configure_column("損益率", filter="agNumberColumnFilter", valueFormatter=return_formatter, minWidth=110)
+grid_builder.configure_column("保有日数", filter="agNumberColumnFilter", minWidth=100)
+
+grid_custom_css = """
+@import url('https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap');
+.ag-theme-streamlit, .ag-theme-streamlit * {
+    font-family: 'BIZ UDGothic', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+.ag-theme-streamlit {
+    --ag-font-size: 16px;
+    --ag-border-radius: 0px;
+    font-size: 16px;
+}
+.ag-theme-streamlit .ag-root-wrapper,
+.ag-theme-streamlit .ag-popup,
+.ag-theme-streamlit .ag-menu {
+    border-radius: 0px !important;
+}
+"""
+
+AgGrid(
+    grid_df,
+    gridOptions=grid_builder.build(),
+    height=400,
+    data_return_mode="FILTERED_AND_SORTED",
+    update_mode="NO_UPDATE",
+    allow_unsafe_jscode=True,
+    enable_enterprise_modules=False,
+    theme="streamlit",
+    custom_css=grid_custom_css,
+    show_toolbar=False,
+    show_search=False,
+    show_download_button=False,
+    key="trade_log_aggrid"
 )

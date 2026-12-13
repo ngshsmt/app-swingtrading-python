@@ -84,7 +84,8 @@ st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap');
 
-    html, body, [class*="css"], div, span, button, input {
+    html, body, .stApp,
+    .stApp div, .stApp span, .stApp button, .stApp input {
         font-family: 'BIZ UDGothic', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
         color: #111827;
         font-size: 16px !important;

@@ -43,6 +43,7 @@
 
 ## 3. UI・デザイン規約（Invariants）
 - **スタイル**: 高密度エンタープライズUI（角丸 `border-radius: 0px !important`、フォント `BIZ UDGothic`、最小フォントサイズ `16px` 基準、数値は等幅フォント）。
+- **グローバルCSSの適用範囲**: 全体タイポグラフィ（`BIZ UDGothic` / `16px !important`）は `.stApp` 配下に限定する。`st.dataframe` のカラムメニュー等は `document.body` 直下の `#portal`（`data-testid="portal"`）に描画されるため適用対象から除外する（DEVAPP-11）。適用すると glide-data-grid 標準UIの行間・アイコンフォントが崩れる。
 - **カラーコード**:
   - ヘッダー背景: `#1e293b` / タイトル文字: `#ffffff`
   - メインアクセント・プラス表記・ソリッドボタン: `#059669`

@@ -121,7 +121,7 @@ st.markdown("""
     }
     .app-sync-time {
         font-size: 16px !important;
-        color: #cbd5e1;
+        color: #ffffff;
     }
 
     .section-header {

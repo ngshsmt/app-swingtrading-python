@@ -757,6 +757,7 @@ with table_col:
 
     # 選定差分の優劣色分け定義（第2要素: True=値が大きい方が優位 / False=値が小さい方が優位）
     diff_metric_defs = {
+        "勝率 [%]": ("win_rate", True),
         "平均利益 [%]": ("avg_profit", True),
         "平均損失 [%]": ("avg_loss", True),
         "最大利益 [%]": ("max_profit", True),

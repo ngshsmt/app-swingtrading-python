@@ -754,17 +754,37 @@ with table_col:
     ]
     
     df_metrics = pd.DataFrame(metrics_data)
+
+    # 選定差分の優劣色分け定義（第2要素: True=値が大きい方が優位 / False=値が小さい方が優位）
+    diff_metric_defs = {
+        "平均利益 [%]": ("avg_profit", True),
+        "平均損失 [%]": ("avg_loss", True),
+        "最大利益 [%]": ("max_profit", True),
+        "最大損失 [%]": ("max_loss", True),
+        "リスクリワード比": ("rr_ratio", True),
+        "プロフィットファクター": ("pf", True),
+        "最大ドローダウン [%]": ("max_dd", True),
+        "最大連敗数": ("max_consec_losses", False),
+    }
     
     table_html = "<table style='width:100%; font-size:16px; border-collapse:collapse; border:1px solid #374151; text-align:right;'>"
     table_html += "<tr style='background-color:#e2e8f0; font-weight:bold; border-bottom:2px solid #1e293b;'><th style='text-align:left; padding:6px 8px;'>指標名</th><th style='padding:6px 8px;'>全シグナル(BM)</th><th style='padding:6px 8px;'>リスク管理シート</th><th style='padding:6px 8px;'>選定差分 (Diff)</th></tr>"
     
     for idx, row in df_metrics.iterrows():
         bg = "#ffffff" if idx % 2 == 0 else "#f8fafc"
+        diff_color = "#111827"
+        if row["指標名"] in diff_metric_defs:
+            metric_key, higher_is_better = diff_metric_defs[row["指標名"]]
+            user_val = m_user[metric_key]
+            bm_val = m_bm[metric_key]
+            if user_val != bm_val:
+                is_better = user_val > bm_val if higher_is_better else user_val < bm_val
+                diff_color = "#059669" if is_better else "#dc2626"
         table_html += f"<tr style='background-color:{bg}; border-bottom:1px solid #cbd5e1; height:28px;'>"
         table_html += f"<td style='text-align:left; padding:4px 8px; font-weight:700;'>{row['指標名']}</td>"
         table_html += f"<td style='padding:4px 8px;' class='mono-val'>{row['全シグナル(BM)']}</td>"
-        table_html += f"<td style='padding:4px 8px; font-weight:bold; color:#059669;' class='mono-val'>{row['リスク管理シート']}</td>"
-        table_html += f"<td style='padding:4px 8px;' class='mono-val'>{row['選定差分 (Diff)']}</td>"
+        table_html += f"<td style='padding:4px 8px;' class='mono-val'>{row['リスク管理シート']}</td>"
+        table_html += f"<td style='padding:4px 8px; font-weight:bold; color:{diff_color};' class='mono-val'>{row['選定差分 (Diff)']}</td>"
         table_html += "</tr>"
     table_html += "</table>"
     

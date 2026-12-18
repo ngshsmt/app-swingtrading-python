@@ -733,6 +733,7 @@ with chart_col:
         paper_bgcolor="#ffffff"
     )
     st.plotly_chart(fig, use_container_width=True)
+    st.markdown('<div class="annotation-text">※ 未決済ポジションの評価損益は保有途中の日次推移には含めず、グラフ右端（最新日）に一括加算しています。</div>', unsafe_allow_html=True)
 
 with table_col:
     st.markdown('<div class="section-header">■ 深掘り指標比較 (全13項目 ＋ 選定差分)</div>', unsafe_allow_html=True)

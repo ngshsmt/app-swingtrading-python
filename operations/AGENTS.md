@@ -50,6 +50,7 @@
   - マイナス表記: `#dc2626`
 - **期間選択UI**: ソリッド長方形ボタン（直近1ヶ月 / 直近3ヶ月 / 今年 / 全期間）。データ保有期間がボタンの対象日数に満たない場合は `disabled=True` かつ `opacity: 0.4` で無効化し、`StreamlitValueBelowMinError` を防止する。
 - **セクション見出し**: チャートタイトル（「■ 累積損益率推移 (%)」等）も含め、すべて `.section-header`（18px / 太字 / 左ボーダー `#059669`）で統一する。
+- **累積損益推移グラフの注釈 (DEVAPP-15)**: グラフ直下に「※ 未決済ポジションの評価損益は保有途中の日次推移には含めず、グラフ右端（最新日）に一括加算しています。」を `.annotation-text`（16px / BIZ UDGothic / グレー文字）で常時表示する。注釈の追加のみを行い、集計・プロット計算ロジックは変更しない。
 - **個別トレードログ**: Notion DB のステータスに基づき、各シグナルの「判定（採用 / 見送り）」カラムを必ず表示する。
 - **個別トレードログのテーブル (DEVAPP-7)**: `st.dataframe` ではなく `streamlit-aggrid`（Community 版）の `AgGrid` で描画する。全カラムにヘッダーからの条件フィルタ（テキスト / 数値 / 日付）とソートを有効化し、`agSetColumnFilter` 等の Enterprise 専用フィルタ・カスタム数式・追加の検索/ツールバー UI は使用しない。カラム構成・表示順・値フォーマット（日付 / 価格 / 損益率 / 保有日数）は `st.dataframe` 時代と同一に保つ（依存: `requirements.txt` の `streamlit-aggrid`）。全画面表示は `st.toggle` と fixed 配置のコンテナで実装し、`st.dataframe` の全画面ボタン相当を提供する。日付列は `YYYY/MM/DD` と `YYYY-MM-DD` が混在するため `pd.to_datetime(..., format="mixed")` で正規化する（先頭行の書式に引きずられて他形式が `NaT` になるのを防ぐ）。
 - **ヘッダー文字色**: `.app-title` / `.app-sync-time` はグローバルCSS（`.stApp span` 等の `color`）に上書きされないよう、`color` に `!important` を付与する。

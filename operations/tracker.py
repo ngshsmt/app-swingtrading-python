@@ -1,17 +1,17 @@
-# tracker.py_v1.0.2
-# 2026-12-08 DEVGAS-6 対応:
-#   - シグナル日以前の日足を厳格に除外
-#   - JST 基準で取得期間を決定
-#   - 既存の C/E がシグナル日以前になっていた場合に再計算・上書き
+# tracker.py_v1.1.0
 
 import os
 import datetime
 from pathlib import Path
 
-import pandas as pd
-import yfinance as yf
 from dotenv import load_dotenv
 from gspread import service_account
+
+# 単体実行（python operations/tracker.py）とパッケージ参照（operations.tracker）の両対応
+try:
+    from trade_timing import find_first_trade_day, is_after_signal as _is_after_signal
+except ImportError:  # pragma: no cover - 実行経路によって解決先が変わる
+    from operations.trade_timing import find_first_trade_day, is_after_signal as _is_after_signal
 
 # ローカル実行時はリポジトリ直下の .env を読み込む（CI では環境変数が優先される）
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -27,92 +27,7 @@ JST = datetime.timezone(datetime.timedelta(hours=9))
 
 
 # ==========================================
-# 2. 日付関連ヘルパー
-# ==========================================
-def _to_date(date_str):
-    """文字列を datetime.date に変換。空・不正な値は None を返す。"""
-    if not date_str or str(date_str).strip() == "":
-        return None
-    try:
-        return pd.to_datetime(str(date_str).strip()).date()
-    except Exception:
-        return None
-
-
-def _is_after_signal(actual_date_str, signal_date_str):
-    """
-    actual_date が signal_date より後の営業日なら True。
-    空欄・同日・以前は False（再計算対象）。
-    """
-    actual = _to_date(actual_date_str)
-    signal = _to_date(signal_date_str)
-    if actual is None or signal is None:
-        return False
-    return actual > signal
-
-
-# ==========================================
-# 3. 補助関数：初寄り日の特定
-# ==========================================
-def find_first_trade_day(ticker_symbol, signal_date_str):
-    """
-    点灯日付の翌営業日以降、初めて Volume > 0（売買成立）となった営業日と始値(Open)を特定する。
-    yfinance がシグナル日当日や前日の日足を返してきた場合も、signal_date より後のバーのみを採用する。
-    """
-    try:
-        # yfinance用シンボル調整（日本株 4桁コード対応）
-        ticker = ticker_symbol if ticker_symbol.endswith(".T") else f"{ticker_symbol}.T"
-
-        signal_date = _to_date(signal_date_str)
-        if signal_date is None:
-            return None, None
-
-        # 点灯日付の翌日から、JST基準の「明日」までの株価データを取得
-        start_date = signal_date + datetime.timedelta(days=1)
-        today_jst = datetime.datetime.now(JST).date()
-        end_date = today_jst + datetime.timedelta(days=1)
-
-        df = yf.download(
-            ticker,
-            start=start_date.strftime("%Y-%m-%d"),
-            end=end_date.strftime("%Y-%m-%d"),
-            progress=False,
-        )
-        if df.empty:
-            return None, None
-
-        # yfinanceのMultiIndex対策
-        if isinstance(df.columns, pd.MultiIndex):
-            df.columns = df.columns.get_level_values(0)
-
-        # ★ シグナル日以前のバーを厳格に除外（前日フォールバック対策）
-        df = df[df.index.date > signal_date]
-        if df.empty:
-            return None, None
-
-        # 出来高 Volume > 0 かつ 始値 Open が存在する最初の行を探す
-        traded_df = df[(df["Volume"] > 0) & (df["Open"].notnull())]
-        if traded_df.empty:
-            return None, None  # まだ寄り付いていない（寄らずストップ高/安が継続中）
-
-        # 最初に寄り付いた営業日の日付と始値
-        first_date_dt = traded_df.index[0]
-        if first_date_dt.date() <= signal_date:
-            return None, None
-
-        # 「YYYY/MM/DD」形式（スラッシュ区切り）にフォーマット
-        first_date_str = first_date_dt.strftime("%Y/%m/%d")
-        open_price = float(traded_df.iloc[0]["Open"])
-
-        return first_date_str, open_price
-
-    except Exception as e:
-        print(f"Error checking market data for {ticker_symbol}: {e}")
-        return None, None
-
-
-# ==========================================
-# 4. メイン処理：スプレッドシートの追跡・更新
+# 2. メイン処理：スプレッドシートの追跡・更新
 # ==========================================
 def run_tracker():
     if not SPREADSHEET_ID:

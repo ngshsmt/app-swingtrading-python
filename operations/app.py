@@ -1,4 +1,4 @@
-# app.py_v1.1.3
+# app.py_v1.2.0
 
 import os
 import json
@@ -12,6 +12,12 @@ import plotly.graph_objects as go
 from st_aggrid import AgGrid, GridOptionsBuilder, JsCode
 from dotenv import load_dotenv
 from gspread import service_account, service_account_from_dict
+
+# 翌営業日（寄り付き成立日）・始値の解決モジュール
+try:
+    from trade_timing import fetch_price_history, resolve_first_trade_day, to_date as _trade_to_date
+except ImportError:  # pragma: no cover - 実行経路によって解決先が変わる
+    from operations.trade_timing import fetch_price_history, resolve_first_trade_day, to_date as _trade_to_date
 
 # ローカル実行時はリポジトリ直下の .env を読み込む（Cloud では Secrets / 環境変数を使用）
 load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
@@ -226,6 +232,12 @@ def fetch_latest_close_prices(codes):
             continue
     return prices
 
+@st.cache_data(ttl=1800, show_spinner=False)
+def fetch_bm_price_history(code, start_date_str, end_date_str):
+    # 全シグナル(BM)の翌営業日始値算出用に、銘柄ごとの日足をキャッシュ付きで取得する。
+    return fetch_price_history(code, start_date_str, end_date_str)
+
+
 def _to_num(value):
     """スプレッドシートの数値セルを安全に float 化（カンマ・記号・空欄対応）。"""
     if value is None:
@@ -269,6 +281,83 @@ def attach_unrealized_returns(df, latest_prices):
     df.loc[calc_mask, "unrealized_calculated"] = True
 
     return df
+
+def _apply_next_open_basis(df_bm):
+    # ベンチマーク(df_bm)の約定日・約定価格を「翌営業日（寄り付き成立日）の始値」基準へ変換する。
+    if df_bm.empty:
+        return df_bm
+
+    df_bm = df_bm.copy()
+    jst = datetime.timezone(datetime.timedelta(hours=9))
+    today_jst = datetime.datetime.now(jst).date()
+    end_date_str = (today_jst + datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+
+    # 銘柄ごとに、必要な最小シグナル日から最新までの日足を 1 回だけ取得する
+    histories = {}
+    for code, group in df_bm.groupby("code"):
+        signal_dates = []
+        for val in list(group["signal_entry_date"]) + list(group["signal_exit_date"]):
+            d = _trade_to_date(val)
+            if d is not None:
+                signal_dates.append(d)
+        if not signal_dates:
+            continue
+        start_date_str = min(signal_dates).strftime("%Y-%m-%d")
+        histories[code] = fetch_bm_price_history(code, start_date_str, end_date_str)
+
+    entry_dates, entry_prices, exit_dates, exit_prices = [], [], [], []
+    returns, holds = [], []
+
+    for _, row in df_bm.iterrows():
+        hist = histories.get(row["code"])
+        has_hist = hist is not None and not hist.empty
+
+        sig_in = _trade_to_date(row.get("signal_entry_date"))
+        sig_out = _trade_to_date(row.get("signal_exit_date"))
+
+        if has_hist and sig_in is not None:
+            exec_in_date, exec_in_price = resolve_first_trade_day(hist, sig_in)
+        else:
+            exec_in_date, exec_in_price = None, None
+
+        if has_hist and sig_out is not None:
+            exec_out_date, exec_out_price = resolve_first_trade_day(hist, sig_out)
+        else:
+            exec_out_date, exec_out_price = None, None
+
+        entry_dates.append(exec_in_date)
+        entry_prices.append(exec_in_price)
+        exit_dates.append(exec_out_date)
+        exit_prices.append(exec_out_price)
+
+        if exec_in_date and exec_out_date and exec_in_price and exec_out_price and float(exec_in_price) > 0:
+            if row["signal"] == "Long":
+                ret = ((float(exec_out_price) - float(exec_in_price)) / float(exec_in_price)) * 100
+            else:
+                ret = ((float(exec_in_price) - float(exec_out_price)) / float(exec_in_price)) * 100
+            d_in = pd.to_datetime(exec_in_date, errors="coerce")
+            d_out = pd.to_datetime(exec_out_date, errors="coerce")
+            hold = (d_out - d_in).days if pd.notna(d_in) and pd.notna(d_out) else np.nan
+        elif exec_out_date:
+            # 手仕舞いは解決できたがエントリー約定日が未確定 → 計算対象外
+            ret = np.nan
+            hold = np.nan
+        else:
+            # 未決済（手仕舞い未発生）。含み損益計算のために一旦 0/0 とする。
+            ret = 0.0
+            hold = 0
+
+        returns.append(ret)
+        holds.append(hold)
+
+    df_bm["entry_date"] = entry_dates
+    df_bm["entry_price"] = entry_prices
+    df_bm["exit_date"] = exit_dates
+    df_bm["exit_price"] = exit_prices
+    df_bm["return_pct"] = returns
+    df_bm["holding_days"] = holds
+
+    return df_bm
 
 @st.cache_data(ttl=300)
 def load_and_process_data():
@@ -337,7 +426,9 @@ def load_and_process_data():
                         "code": code,
                         "signal": sig,
                         "entry_date": row["date"],
+                        "signal_entry_date": row["date"],
                         "exit_date": None,
+                        "signal_exit_date": None,
                         "entry_price": row["price"],
                         "exit_price": None,
                         "stop_loss": row["stop_loss"],
@@ -348,20 +439,8 @@ def load_and_process_data():
                     }
                 elif sig in ["Exit L", "Exit S"] and current:
                     current["exit_date"] = row["date"]
+                    current["signal_exit_date"] = row["date"]
                     current["exit_price"] = row["price"]
-                    p_in = current["entry_price"]
-                    p_out = row["price"]
-                    
-                    if p_in and p_out and float(p_in) > 0:
-                        if current["signal"] == "Long":
-                            current["return_pct"] = ((float(p_out) - float(p_in)) / float(p_in)) * 100
-                        else:
-                            current["return_pct"] = ((float(p_in) - float(p_out)) / float(p_in)) * 100
-                    
-                    d_in = pd.to_datetime(current["entry_date"])
-                    d_out = pd.to_datetime(row["date"])
-                    current["holding_days"] = (d_out - d_in).days
-                    
                     bm_trades.append(current)
                     current = None
 
@@ -370,7 +449,10 @@ def load_and_process_data():
 
     df_bm = pd.DataFrame(bm_trades)
     if df_bm.empty:
-        df_bm = pd.DataFrame(columns=["code", "signal", "entry_date", "exit_date", "entry_price", "exit_price", "stop_loss", "status", "adoption", "return_pct", "holding_days"])
+        df_bm = pd.DataFrame(columns=["code", "signal", "entry_date", "signal_entry_date", "exit_date", "signal_exit_date", "entry_price", "exit_price", "stop_loss", "status", "adoption", "return_pct", "holding_days"])
+
+    # シグナル点灯日ベースでペアリングした後、約定日・約定価格を翌営業日始値基準へ変換する
+    df_bm = _apply_next_open_basis(df_bm)
 
     # C. Googleスプレッドシート（リスク管理シート）データの取得
     try:
@@ -453,9 +535,14 @@ def load_and_process_data():
         if not df_item.empty:
             df_item["entry_date_dt"] = pd.to_datetime(df_item["entry_date"], errors="coerce")
             df_item["exit_date_dt"] = pd.to_datetime(df_item["exit_date"], errors="coerce")
+            if "signal_entry_date" in df_item.columns:
+                df_item["signal_entry_date_dt"] = pd.to_datetime(df_item["signal_entry_date"], errors="coerce")
+            else:
+                df_item["signal_entry_date_dt"] = pd.Series(dtype="datetime64[ns]", index=df_item.index)
         else:
             df_item["entry_date_dt"] = pd.Series(dtype="datetime64[ns]")
             df_item["exit_date_dt"] = pd.Series(dtype="datetime64[ns]")
+            df_item["signal_entry_date_dt"] = pd.Series(dtype="datetime64[ns]")
 
     # 未決済銘柄の直近終値を取得し、含み損益率を計算
     open_codes = set()
@@ -485,7 +572,8 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # 1. 期間ボタンコントロール
-min_bm = df_bm_all["entry_date_dt"].min() if not df_bm_all.empty else pd.to_datetime("2026-01-01")
+# 全シグナル(BM)は「シグナル点灯日」を基準に期間判定する（約定は翌営業日のため）
+min_bm = df_bm_all["signal_entry_date_dt"].min() if not df_bm_all.empty else pd.to_datetime("2026-01-01")
 min_usr = df_user_all["entry_date_dt"].min() if not df_user_all.empty else pd.to_datetime("2026-01-01")
 min_date = min(min_bm, min_usr).date() if pd.notnull(min_bm) and pd.notnull(min_usr) else datetime.date(2026, 1, 1)
 max_date = datetime.date.today()
@@ -538,7 +626,7 @@ with f_reload:
 start_dt = pd.to_datetime(start_date)
 end_dt = pd.to_datetime(end_date)
 
-df_bm = df_bm_all[(df_bm_all["entry_date_dt"] >= start_dt) & (df_bm_all["entry_date_dt"] <= end_dt)].copy()
+df_bm = df_bm_all[(df_bm_all["signal_entry_date_dt"] >= start_dt) & (df_bm_all["signal_entry_date_dt"] <= end_dt)].copy()
 df_user = df_user_all[(df_user_all["entry_date_dt"] >= start_dt) & (df_user_all["entry_date_dt"] <= end_dt)].copy()
 
 # 未決済レコードの保有日数を計測終了日まで更新
@@ -802,9 +890,10 @@ st.markdown('<div class="section-header">■ 個別トレードログ (全照合
 if not df_bm.empty:
     # ベンチマーク(df_bm)とリスク管理シート(df_user)を突合し、
     # 一致行は実約定日(C/E)・実約定価格(M/P)・実損益へ差し替える（見送り行は df_bm を維持）。
+    # 突合キーは「シグナル点灯日」を使う（エントリー日は翌営業日のため約定日とズレる）。
     df_log = df_bm.copy()
     df_log["_code_key"] = df_log["code"].astype(str).str.strip()
-    df_log["_sig_key"] = df_log["entry_date"].map(_norm_date_key)
+    df_log["_sig_key"] = df_log["signal_entry_date"].map(_norm_date_key)
 
     if not df_user_all.empty and "signal_entry_date" in df_user_all.columns:
         df_usr = df_user_all.copy()
@@ -829,11 +918,23 @@ if not df_bm.empty:
         df_log.loc[matched, "return_pct"] = df_log.loc[matched, "_u_return_pct"]
         df_log.loc[matched, "holding_days"] = df_log.loc[matched, "_u_holding_days"]
         df_log.loc[matched, "adoption"] = df_log.loc[matched, "_u_adoption"]
+    else:
+        matched = pd.Series(False, index=df_log.index)
+
+    # Notionステータスが「注文済」「転記済」等（採用）でも、リスク管理シートに実約定（C）が無い行は
+    # 個別トレードログ上では「未約定（計算対象外）」として扱う（df_bm 側の集計は翌営業日始値のまま）。
+    unfilled = (~matched) & (df_log["adoption"] == "採用")
+    df_log.loc[unfilled, "adoption"] = "未約定（計算対象外）"
+    for _col in ["entry_date", "exit_date", "entry_price", "exit_price", "return_pct", "holding_days"]:
+        df_log.loc[unfilled, _col] = np.nan
 
     grid_df = df_log[["entry_date", "exit_date", "code", "signal", "adoption", "entry_price", "stop_loss", "exit_price", "return_pct", "holding_days"]].copy()
 
+    unfilled_mask = grid_df["adoption"] == "未約定（計算対象外）"
+
     exit_raw = grid_df["exit_date"]
     exit_is_open = exit_raw.isna() | exit_raw.astype(str).str.strip().str.lower().isin(["", "none", "nat"])
+    exit_is_open = exit_is_open & (~unfilled_mask)
 
     grid_df["entry_date"] = pd.to_datetime(grid_df["entry_date"], errors="coerce", format="mixed").dt.strftime("%Y-%m-%d").fillna("")
     grid_df["exit_date"] = pd.to_datetime(grid_df["exit_date"], errors="coerce", format="mixed").dt.strftime("%Y-%m-%d")
